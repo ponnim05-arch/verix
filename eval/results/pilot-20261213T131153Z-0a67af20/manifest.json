@@ -1,0 +1,149 @@
+{
+ "caveats": [
+  "Synthetic invoices rendered from a generator; faults cover category F1 only. Results do not describe real documents.",
+  "Latency is wall-clock time under parallel workers, so it is noisy and excluded from `outcome_sha256`.",
+  "This is a pilot on the dev split: use it to debug the harness, not as a result."
+ ],
+ "config": {
+  "detector": {
+   "blur_threshold": 0.25,
+   "contrast_min": 15.0,
+   "disagreement_max": 0.3,
+   "garbage_char_ratio_max": 0.15,
+   "low_conf_fraction_max": 0.25,
+   "noise_max": 8.0,
+   "ocr_conf_min": 0.8,
+   "skew_deg_max": 1.0,
+   "text_height_min_px": 12.0
+  },
+  "healing": {
+   "actions": {
+    "R1": {
+     "clahe": true,
+     "deblur_nsr": 0.003,
+     "deblur_sigmas": [
+      2.0,
+      3.0,
+      4.0
+     ],
+     "deskew": true,
+     "upscale": 1.0
+    },
+    "R2": {
+     "evidence": {
+      "preprocess": "enhance",
+      "psm": 4
+     },
+     "verify": {
+      "preprocess": null,
+      "psm": 11
+     }
+    }
+   },
+   "blind_retry_n": 2,
+   "document_cost_cap_usd": 0.25,
+   "document_timeout_s": 120,
+   "max_retries_per_document": 6,
+   "max_retries_per_field": 2,
+   "system": "C",
+   "vlm_enabled": false
+  },
+  "path": "configs/default.yaml",
+  "sha256": "c960d5ceeab7a1e310fa9d8677d0493469bf5c534c9b6673198c9c44ac7d7924",
+  "validators": {
+   "amount_max": 100000000000,
+   "arithmetic_tolerance": 0.01,
+   "blocking_soft": [
+    "crossengine",
+    "gstin"
+   ],
+   "crossengine_margin": 0.03,
+   "crossengine_min_ratio": 1.0,
+   "date_max_future_days": 366,
+   "date_min_year": 1990,
+   "grounding_margin": 0.01,
+   "grounding_min_ratio": 0.88,
+   "gst_rate_tolerance_pp": 0.2,
+   "gst_slabs_percent": [
+    0,
+    0.25,
+    3,
+    5,
+    12,
+    18,
+    28
+   ],
+   "legibility_min_conf": 0.75,
+   "optional": {
+    "gst_consistency": true,
+    "gstin": true
+   },
+   "require_independent_soft_pass": true
+  }
+ },
+ "dataset": {
+  "dataset_hash": "558eb51b27ce6e7e7df302137331721b78934adc6a7ae9f836de4e8e65ea8806",
+  "generator": "synth-invoice-1",
+  "n_cases": 60,
+  "n_clean": 30,
+  "n_faulted": 30,
+  "name": "synth-v1",
+  "split": "dev",
+  "synthetic": true
+ },
+ "files": {
+  "cases.jsonl": "65464222f9dfd2e6ddd6233645f29e356b3a7151c64e5138a084d3f0938dc1b6",
+  "metrics.json": "5efc9c54f715960b090f2217df7c797ffbbeacfc273eae6654c08f13ca2d62dd",
+  "tables.md": "9530e9572eac3b26a95feb5eb05ba46349454c93fc1162af13d90c73bf204b96"
+ },
+ "git": {
+  "branch": "claude/busy-ritchie-dekn71",
+  "commit": "7754e4a3aadc59c306dba941db9d20a5bed1a91c",
+  "diff_sha256": "415fa7b1163369844ee4f485cb4437f5eb9e268134154b77fecef46324d13184",
+  "dirty": true
+ },
+ "kind": "pilot",
+ "models": {
+  "extractor": "rules (RuleExtractor)",
+  "note": "No language model is called in this run: extraction is rule-based and the vision action is off, so model cost is 0.",
+  "provider": {
+   "cache": true,
+   "model": "",
+   "name": "fake",
+   "seed": 7,
+   "temperature": 0.0
+  },
+  "vlm_enabled": false
+ },
+ "outcome_sha256": "0a67af2056fcf3ad36ea7573e0453f22d6a1d824ce960b402ff45ce495232720",
+ "repetitions": 1,
+ "repetitions_note": "OCR, extraction and validation are deterministic and no model is called, so repeated runs add nothing. Repetitions are required once a non-deterministic provider is used.",
+ "run_id": "pilot-20261213T131153Z-0a67af20",
+ "seeds": {
+  "bootstrap": 20260101,
+  "dataset": 20260101,
+  "fault_seeds": "per case, in cases.jsonl via the dataset manifest"
+ },
+ "started_at": "2026-12-13T13:11:53.282208+00:00",
+ "stats": {
+  "bootstrap_resamples": 10000,
+  "interval": "95% percentile, resampling documents",
+  "tests": "McNemar exact, Wilcoxon signed-rank, Holm per subset"
+ },
+ "systems": [
+  "A",
+  "B",
+  "C"
+ ],
+ "tools": {
+  "cpus": "4",
+  "numpy": "2.5.5",
+  "ocr_primary": "tesseract 5.3.4",
+  "ocr_secondary": "tesseract_alt 5.3.4",
+  "opencv": "5.1.0",
+  "pillow": "13.0.0",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+  "python": "3.13.18"
+ },
+ "wall_seconds": 401.7
+}

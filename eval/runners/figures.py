@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import textwrap
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.ticker import MultipleLocator  # noqa: E402
 
 from eval.runners.harness import RESULTS_DIR  # noqa: E402
 
@@ -39,7 +41,8 @@ def _footer(fig: Any, manifest: dict[str, Any]) -> None:
     note = f"{d['n_cases']} synthetic documents ({d['n_clean']} clean, {d['n_faulted']} faulted), {d['split']} split. Run {manifest['run_id']}. 95% bootstrap intervals over documents."
     if manifest["kind"] == "pilot":
         note = "PILOT on the dev split, not a result. " + note
-    fig.text(0.01, 0.01, note, fontsize=8, color=INK3, ha="left", va="bottom")
+    width = max(40, int(fig.get_figwidth() * 13))
+    fig.text(0.01, 0.01, textwrap.fill(note, width), fontsize=8, color=INK3, ha="left", va="bottom")
 
 
 def _pct(x: float | None) -> float:
@@ -82,14 +85,18 @@ def fig_risk_coverage(m: dict[str, Any], man: dict[str, Any], out: Path) -> None
         s = key[0]
         gate = key.endswith("_gate_first")
         st = STYLE[s]
-        ax.plot([p[0] for p in pts], [p[1] for p in pts], color=st["color"], lw=2.2 if s == "C" else 1.6, ls="--" if gate else "-", label=f"{st['name']}" + (" (gate's accepts first)" if gate else ""))
+        # A is drawn widest and underneath: when A and B accept the same outputs their curves coincide and the wider one must stay visible.
+        lw = {"A": 4.2, "B": 2.4, "C": 2.2}[s]
+        ax.plot([p[0] for p in pts], [p[1] for p in pts], color=st["color"], lw=lw, ls="--" if gate else "-", zorder={"A": 1, "B": 2, "C": 3}[s],
+                label=f"{st['name']}" + (" (gate's accepts first)" if gate else ""))
     ax.set_xlabel("Coverage: share of outputs accepted without review")
     ax.set_ylabel("Accuracy of the accepted outputs")
     ax.set_xlim(0, 1.02)
-    ax.set_ylim(top=1.01)
+    ax.set_ylim(top=1.003)
+    ax.yaxis.set_major_locator(MultipleLocator(0.01))
     ax.legend(frameon=False, loc="lower left", fontsize=9)
     ax.set_title("Risk–coverage: ranked by extraction confidence", loc="left", fontsize=12, color=INK)
-    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.tight_layout(rect=(0, 0.10, 1, 1))
     _footer(fig, man)
     fig.savefig(out, dpi=200)
     plt.close(fig)
@@ -115,9 +122,9 @@ def fig_by_fault(m: dict[str, Any], man: dict[str, Any], out: Path) -> None:
     ax.set_xlim(left=0)
     ax.set_xlabel("Silent failure rate (% of outputs)")
     ax.grid(axis="y", visible=False)
-    ax.legend(frameon=False, loc="lower right", fontsize=9)
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=len(m["systems"]), fontsize=9)
     ax.set_title("By fault type (small groups: wide intervals)", loc="left", fontsize=12, color=INK)
-    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.tight_layout(rect=(0, 0.10, 1, 1))
     _footer(fig, man)
     fig.savefig(out, dpi=200)
     plt.close(fig)

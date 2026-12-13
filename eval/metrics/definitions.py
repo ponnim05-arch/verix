@@ -108,8 +108,8 @@ def case_counts(records: Sequence[Mapping[str, Any]], *, system: str, fault: Map
     c["case_silent"] = float(c["silent"] > 0)
     if fault is not None and c["failures"] > 0:  # an effective fault: the first reading of this document had an error
         c["fail_docs"] = 1.0
-        # flagged = the first-pass gate held something back that the user would see (a field to review, or a missing value that the page does print)
-        c["fail_docs_flagged"] = float(any(r["first_status"] == "needs_review" or (r["first_status"] == "unresolved" and r["truth"] is not None) for r in records))
+        # detected = the first-pass gate flagged at least one of the slots whose first reading was wrong or missing (a flag elsewhere does not count)
+        c["fail_docs_flagged"] = float(c["failures_flagged"] > 0)
     return c
 
 
