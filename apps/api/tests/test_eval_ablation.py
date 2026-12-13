@@ -44,3 +44,8 @@ def test_the_ablation_run_is_test_split_only_like_the_full_run() -> None:
 def test_unknown_system_is_refused() -> None:
     with pytest.raises(ValueError):
         run_system(b"", "C_other", {})
+
+
+def test_paired_differences_include_the_h2_and_coverage_metrics() -> None:
+    from eval.metrics.analysis import DIFFERENCE_METRICS
+    assert {"resolved_per_recovery_s", "recovery_success_rate", "recovery_s_per_doc", "coverage", "silent_failure_rate", "field_f1"} <= set(DIFFERENCE_METRICS)

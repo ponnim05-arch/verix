@@ -17,6 +17,11 @@ from eval.metrics.stats import (
 PAIRS = (("A", "C"), ("B", "C"), ("A", "B"), ("C", "D"), ("C_random", "C"), ("D_diag", "D"), ("D_pol", "D"), ("C", "D_diag"), ("C", "D_pol"))  # (first, second): differences are second minus first
 
 
+# Paired differences with intervals. The last four are what H2 (recovery per unit cost) and the coverage trade-off are decided on.
+DIFFERENCE_METRICS = ("silent_failure_rate", "field_f1", "total_exact_match", "latency_per_doc_s", "coverage", "accepted_accuracy", "recovery_success_rate",
+                      "resolved_per_recovery_s", "recovery_s_per_doc", "verified_recovery_precision")
+
+
 def subsets(cases: Sequence[Mapping[str, Any]]) -> dict[str, list[int]]:
     out: dict[str, list[int]] = {"all": list(range(len(cases))), "clean": [], "faulted": []}
     for i, c in enumerate(cases):
@@ -62,7 +67,7 @@ def comparisons(cnt: Mapping[str, Sequence[Mapping[str, float]]], idx_rows: Sequ
             continue
         sa, sb = sub[a], sub[b]
         row: dict[str, Any] = {"pair": f"{a} vs {b}", "first": a, "second": b, "n": len(idx_rows), "tests": {}, "differences": {}}
-        for m in ("silent_failure_rate", "field_f1", "total_exact_match", "latency_per_doc_s"):
+        for m in DIFFERENCE_METRICS:
             row["differences"][m] = bootstrap_difference(sa, sb, m, idx=idx, resamples=resamples, seed=seed)
         # binary outcomes: McNemar
         has_silent_a, has_silent_b = [bool(r["case_silent"]) for r in sa], [bool(r["case_silent"]) for r in sb]
