@@ -13,6 +13,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Button, Input, Popover, PopoverClose, Segmented, Skeleton, useToasts } from "@/components/primitives";
 import { api } from "@/lib/api";
 import { reportName, resultToCsv, saveBlob } from "@/lib/download";
+import { resultToPdf } from "@/lib/pdf";
 import { displayValue, formatMoney, safeFilename } from "@/lib/format";
 import { useEvidenceSelection } from "@/lib/evidence";
 import { useResult, useReview } from "@/lib/hooks";
@@ -112,7 +113,7 @@ export function Results() {
     if (!res) return;
     try {
       if (kind === "csv") saveBlob(new Blob([resultToCsv(res)], { type: "text/csv" }), reportName(res.document.filename, "csv"));
-      else if (kind === "pdf" && IS_MOCK) { push("PDF reports need the live backend. Download the JSON report instead."); return; }
+      else if (kind === "pdf" && IS_MOCK) saveBlob(resultToPdf(res, { sample: true }), reportName(res.document.filename, "pdf"));
       else {
         const r = await fetch(kind === "json" ? api.reportJsonUrl(id) : api.reportPdfUrl(id));
         if (!r.ok) throw new Error("failed");

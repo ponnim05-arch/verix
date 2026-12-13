@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Button, Dialog, Skeleton, useToasts } from "@/components/primitives";
 import { api } from "@/lib/api";
 import { reportName, saveBlob } from "@/lib/download";
+import { resultToPdf } from "@/lib/pdf";
 import { formatDate, safeFilename } from "@/lib/format";
 import { useRecovery, useReports, useResult } from "@/lib/hooks";
 import { IS_MOCK } from "@/lib/mode";
@@ -44,9 +45,12 @@ function useDownload(row: ReportRow) {
   const push = useToasts((s) => s.push);
   const [state, setState] = useState<"idle" | "generating" | "ready">("idle");
   return { state, run: async (kind: "json" | "pdf") => {
-    if (kind === "pdf" && IS_MOCK) { push("PDF reports need the live backend. Download the JSON report instead."); return; }
     setState("generating");
     try {
+      if (kind === "pdf" && IS_MOCK) {
+        saveBlob(resultToPdf(await api.result(row.document.id), { sample: true }), reportName(row.document.filename, "pdf"));
+        setState("ready"); push("Report downloaded"); return;
+      }
       const r = await fetch(kind === "json" ? api.reportJsonUrl(row.document.id) : api.reportPdfUrl(row.document.id));
       if (!r.ok) throw new Error("report failed");
       saveBlob(await r.blob(), reportName(row.document.filename, kind));
