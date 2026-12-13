@@ -1,13 +1,20 @@
 {
+  "enabledPlugins": {
+    "tokeneconomizer@tokeneconomizer": true,
+    "egm@egm": true
+  },
   "extraKnownMarketplaces": {
     "tokeneconomizer": {
       "source": {
         "source": "github",
         "repo": "microsoft/TokenEconomizer"
       }
+    },
+    "egm": {
+      "source": {
+        "source": "github",
+        "repo": "google/elephant-goldfish-model"
+      }
     }
-  },
-  "enabledPlugins": {
-    "tokeneconomizer@tokeneconomizer": true
   }
 }
