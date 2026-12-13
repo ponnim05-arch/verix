@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from functools import lru_cache
+from pathlib import Path
 
-from sqlalchemy import Engine, create_engine, event
+from sqlalchemy import Engine, create_engine, event, make_url
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -14,6 +15,9 @@ from app.db.models import Base
 def make_engine(url: str) -> Engine:
     kwargs: dict[str, object] = {}
     if url.startswith("sqlite"):
+        db_file = make_url(url).database
+        if db_file and db_file != ":memory:":
+            Path(db_file).expanduser().parent.mkdir(parents=True, exist_ok=True)  # SQLite creates the file but not its folder
         kwargs["connect_args"] = {"check_same_thread": False}
         if ":memory:" in url or url == "sqlite://":
             kwargs["poolclass"] = StaticPool
