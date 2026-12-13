@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Boolean, Float, ForeignKey, Integer, String, Text, event, inspect
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -206,3 +206,22 @@ class EvalCase(Base):
     cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
     latency_ms: Mapped[int] = mapped_column(Integer, default=0)
     document_id: Mapped[str | None] = mapped_column(String, nullable=True)
+
+
+# ---- append-only enforcement (invariant 3, TRD 12.3) -------------------------------------------
+class AppendOnlyViolation(Exception):
+    """Raised when code tries to modify or delete evidence. Recovery inserts a new row and links supersession."""
+
+
+def _block_update(_mapper: object, _conn: object, target: object) -> None:
+    if inspect(target).session is not None and inspect(target).session.is_modified(target, include_collections=False):
+        raise AppendOnlyViolation(f"{type(target).__name__} rows are append-only")
+
+
+def _block_delete(_mapper: object, _conn: object, target: object) -> None:
+    raise AppendOnlyViolation(f"{type(target).__name__} rows are append-only")
+
+
+for _model in (Candidate, ValidationResult, ReviewEvent):
+    event.listen(_model, "before_update", _block_update)
+    event.listen(_model, "before_delete", _block_delete)

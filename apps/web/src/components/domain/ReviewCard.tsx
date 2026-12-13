@@ -1,3 +1,4 @@
+import { originLabel } from "./CandidateList";
 import clsx from "clsx";
 import { useState } from "react";
 import type { ReviewDecision, ReviewItem } from "@/lib/types";
@@ -41,7 +42,7 @@ export function ReviewCard({ item, focused, decided, onDecide, onUndo }: Props) 
             <label key={i} className="flex cursor-pointer items-center gap-3 py-1.5">
               <input type="radio" name={`r-${item.id}`} checked={sel === i} onChange={() => setSel(i)} />
               <span className="t-mono num">{c.value_raw}</span>
-              <span className="t-caption">{c.origin === "initial_extraction" ? "first reading" : `recovery ${c.origin}`}</span>
+              <span className="t-caption">{originLabel(c.origin)}</span>
               <kbd className="ml-auto rounded-sm bg-sunk px-1.5 text-[11px] text-text-3">{i + 1}</kbd>
             </label>
           ))}

@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import type { Candidate } from "@/lib/types";
 
-function originLabel(o: string): string {
+export function originLabel(o: string): string {
   if (o === "initial_extraction") return "First reading";
   if (o === "reviewer") return "Entered by reviewer";
   return `Recovery ${o}`;

@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.config import load_yaml_config
 from app.db.models import Document, Field, Job, Page
-from app.deps import get_db, get_extractor, get_ocr, get_provider, get_store
+from app.deps import get_db, get_extractor, get_ocr, get_ocr_alt, get_provider, get_store
 from app.errors import NotFound
 from app.processing.extract import Extractor
 from app.processing.ingest import inspect_upload
@@ -19,7 +19,8 @@ from app.processing.ocr_base import OCREngine
 from app.providers.llm_base import LLMProvider
 from app.schemas import contract as C
 from app.services import results
-from app.services.pipeline import get_limits, ingest_document, run_extraction
+from app.services.pipeline import get_limits, ingest_document
+from app.services.process import process
 from app.storage import FileStore
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -38,6 +39,7 @@ async def upload_documents(
     db: Db,
     store: Annotated[FileStore, Depends(get_store)],
     ocr: Annotated[OCREngine, Depends(get_ocr)],
+    ocr_alt: Annotated[OCREngine, Depends(get_ocr_alt)],
     extractor: Annotated[Extractor, Depends(get_extractor)],
     provider: Annotated[LLMProvider, Depends(get_provider)],
     files: Annotated[list[UploadFile], File()],
@@ -52,7 +54,7 @@ async def upload_documents(
     for name, data in payload:
         doc = ingest_document(db, store, data, name, category=category)
         if auto_process:
-            run_extraction(db, store, doc.id, ocr=ocr, extractor=extractor, provider=provider)
+            process(db, store, doc.id, ocr=ocr, ocr_alt=ocr_alt, extractor=extractor, provider=provider)
         out.append(results.summarize(db, doc))
     return out
 
@@ -103,6 +105,7 @@ def process_document(
     document_id: str, db: Db,
     store: Annotated[FileStore, Depends(get_store)],
     ocr: Annotated[OCREngine, Depends(get_ocr)],
+    ocr_alt: Annotated[OCREngine, Depends(get_ocr_alt)],
     extractor: Annotated[Extractor, Depends(get_extractor)],
     provider: Annotated[LLMProvider, Depends(get_provider)],
     body: C.ProcessRequest | None = None,
@@ -113,7 +116,7 @@ def process_document(
     db.add(job)
     db.commit()
     try:
-        run_extraction(db, store, doc.id, ocr=ocr, extractor=extractor, provider=provider)
+        process(db, store, doc.id, ocr=ocr, ocr_alt=ocr_alt, extractor=extractor, provider=provider)
         job.state = "completed"
     except Exception as exc:  # recorded, never swallowed silently
         job.state, job.error = "failed", f"{type(exc).__name__}: {exc}"

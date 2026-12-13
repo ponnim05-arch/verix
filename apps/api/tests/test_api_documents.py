@@ -52,7 +52,10 @@ def test_png_invoice_end_to_end(env: tuple[TestClient, sessionmaker[Session]]) -
     by = {f["key"]: f for f in res["fields"]}
     assert by["vendor"]["value_raw"] == "Mehta Traders" and by["total"]["value_raw"] == "10,620.00"
     assert by["total"]["value_norm"] == {"amount": "10620.00", "currency": None}  # no currency printed -> not invented
-    assert by["total"]["status"] == "unverified"  # only the verification gate may say verified
+    assert by["total"]["status"] == "verified"  # the gate passed: grounded, consistent, and a second reading agrees
+    got = {v["name"]: v["status"] for v in by["total"]["validators"]}
+    assert all(got[k] == "pass" for k in ("schema", "arithmetic", "grounding", "legibility", "crossengine"))
+    assert res["document"]["status"] == "partially_verified" and res["document"]["counts"]["unresolved"] == 2  # currency, discount: not on the page
     assert by["total"]["source"]["bbox"] and by["total"]["source"]["method"].startswith("tesseract+")
     assert by["currency"]["value_raw"] is None and by["currency"]["status"] == "unresolved" and by["currency"]["unresolved_reason"]
     assert len(res["line_items"]) == 2
@@ -164,7 +167,57 @@ def test_events_are_derived_from_persisted_runs(env: tuple[TestClient, sessionma
     done = {e["stage"] for e in evs if e["type"] == "stage_changed" and e["state"] == "done"}
     assert {"uploaded", "classification", "ocr", "extraction"} <= done
     assert any(e["type"] == "field_extracted" and e["data"]["bbox"] for e in evs)
-    assert evs[-1]["data"]["counts"]["verified"] == 0  # nothing is verified before the gate exists
+    assert {"error_detection", "source_verification"} <= done
+    assert evs[-1]["data"]["counts"]["verified"] == 16 and "16 of 18 fields verified" in evs[-1]["detail"]
     sse = c.get(f"/api/v1/documents/{doc['id']}/events", headers={"Accept": "text/event-stream"})
     assert sse.headers["content-type"].startswith("text/event-stream") and sse.text.count("data: ") == len(evs)
     assert c.get("/api/v1/documents/nope/events").status_code == 404
+
+
+TRUTH = {"Mehta Traders", "INV-2041", "14/03/2025", "9,000.00", "1,620.00", "10,620.00", "Sharma Enterprises", "27AAPFU0939F1ZV",
+         "Steel bolts", "Copper wire", "10", "20", "300.00", "3,000.00", "6,000.00"}
+
+
+@pytest.mark.parametrize("radius", [2.0, 3.5, 5.0, 7.0])
+def test_never_invent_under_blur_verified_values_are_all_true(env: tuple[TestClient, sessionmaker[Session]], radius: float) -> None:
+    """Whatever damage the page has, every field the gate calls verified must carry a value that is really on the invoice."""
+    c, _ = env
+    doc = _upload(c, "b.jpg", to_jpeg(blur(draw_invoice(), radius)), "image/jpeg").json()[0]
+    res = c.get(f"/api/v1/documents/{doc['id']}/result").json()
+    cells = res["fields"] + [x for li in res["line_items"] for x in li["cells"].values()]
+    for f in cells:
+        if f["status"] in ("verified", "recovered"):
+            assert f["value_raw"] in TRUTH, (f["key"], f["value_raw"])
+        if f["status"] == "unresolved":
+            assert f["value_raw"] is None
+
+
+def test_seeded_total_error_is_held_for_review_with_evidence(env: tuple[TestClient, sessionmaker[Session]]) -> None:
+    c, _ = env
+    doc = _upload(c, "bad.png", to_png(draw_invoice(total="10,720.00"))).json()[0]
+    by = {f["key"]: f for f in c.get(f"/api/v1/documents/{doc['id']}/result").json()["fields"]}
+    assert by["total"]["status"] == "needs_review" and by["total"]["value_raw"] == "10,720.00"  # shown, never silently corrected
+    assert {v["name"]: v["status"] for v in by["total"]["validators"]}["arithmetic"] == "fail"
+    assert by["total"]["candidates"][0]["value_raw"] == "10,720.00" and by["total"]["candidates"][0]["origin"] == "initial_extraction"
+    assert by["subtotal"]["status"] == "verified"  # supported by the line-item sum
+    queue = c.get("/api/v1/review").json()
+    assert any(r["field_key"] == "total" and "does not add up" in r["reason"].lower() and r["document_id"] == doc["id"] for r in queue)
+
+
+def test_seeded_dropped_line_item_is_held_for_review(env: tuple[TestClient, sessionmaker[Session]]) -> None:
+    c, _ = env
+    doc = _upload(c, "drop.png", to_png(draw_invoice(items=[("Steel bolts", "10", "300.00", "3,000.00")]))).json()[0]
+    res = c.get(f"/api/v1/documents/{doc['id']}/result").json()
+    assert res["line_items"][0]["cells"]["amount"]["status"] == "needs_review"
+    assert {f["key"]: f for f in res["fields"]}["subtotal"]["status"] == "needs_review"
+    assert {f["key"]: f for f in res["fields"]}["total"]["status"] == "verified"
+
+
+def test_invariants_hold_after_processing(env: tuple[TestClient, sessionmaker[Session]]) -> None:
+    from app.healing.invariants import check_invariants
+
+    c, factory = env
+    for im in (draw_invoice(), blur(draw_invoice(), 4.0), draw_invoice(total="10,720.00")):
+        _upload(c, "x.png", to_png(im))
+    with factory() as s:
+        assert check_invariants(s) == []

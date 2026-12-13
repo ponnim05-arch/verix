@@ -60,8 +60,8 @@ def lineage(field_id: str, db: Db) -> C.ExtractedField:
 
 
 @router.get("/review", response_model=list[C.ReviewItem], tags=["review"])
-def review_queue() -> list[C.ReviewItem]:
-    return []  # items are created by the verification gate (P5-P7); until then there is nothing to review
+def review_queue(db: Db) -> list[C.ReviewItem]:
+    return results.review_items(db)
 
 
 @router.post("/review/{item_id}/decision", response_model=C.ReviewEvent, tags=["review"])

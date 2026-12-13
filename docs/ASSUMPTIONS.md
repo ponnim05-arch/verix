@@ -11,3 +11,19 @@
 Before the verification gate exists (P5), extracted values cannot honestly be called verified or needs_review. The contract gains
 `FieldStatus = "unverified"` and `FieldCounts.unverified` (default 0). UI label: "Not yet checked" (neutral, outlined circle).
 After P5 every field leaves this state: the gate is the only path to verified or recovered (FR-NI).
+
+## A8. Validator design choices beyond the TRD text (P5)
+- **Second reading (`crossengine`).** PaddleOCR is not installed (A1), so the independent reading is Tesseract run on an enhanced copy of the page
+  (autocontrast, 1.5x upscale, unsharp mask). For text-layer PDFs it is OCR of the rendered page versus the PDF text, which is genuinely independent.
+  Tesseract-on-Tesseract is weaker independence than PaddleOCR; the soft check is therefore not trusted alone (see `legibility`).
+- **Exact match for values with digits.** Grounding and cross-engine use fuzzy matching for names but require an exact normalised match for any
+  value containing a digit: a fuzzy 0.93 ratio between 10,620.00 and 1,620.00 would otherwise pass.
+- **`legibility` (hard, new).** Found by a test: at blur 3.5 both engines read a total as "00" and agreed. The gate now also requires the minimum OCR
+  word confidence of the cited words to be at least `validators.legibility_min_conf` (placeholder 0.75, tune on the dev split only). Text-layer words have confidence 1.0.
+- **Grounding strictness.** With a bbox the value must be inside it; without one it must appear on the page (stated in the result detail).
+- **Absent tax/discount in the arithmetic check.** A tax or discount line that is not on the page contributes nothing to the equation for the check only;
+  no value is written or stored. If a printed tax is missing because of an OCR miss, the equation fails and the fields are held for review.
+- **Blame rule.** A failing equation blames fields no passing equation supports; if every involved field is supported elsewhere (e.g. a dropped line item)
+  all of them are held, because the conflict cannot be localised.
+- **Blocking soft checks.** A disagreeing second reading or an invalid GSTIN checksum blocks the gate (`validators.blocking_soft`); GST slab consistency is advisory only.
+- **A review "correct" keeps `needs_review`.** A human value is never labelled verified (invariant 6); the review decision is shown as its own badge.

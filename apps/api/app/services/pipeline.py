@@ -28,7 +28,7 @@ from app.processing.types import Word
 from app.providers.llm_base import LLMProvider
 from app.storage import FileStore, sha256_hex
 
-AMOUNT_KEYS = {"subtotal", "tax", "discount", "total"}
+AMOUNT_KEYS = {"subtotal", "tax", "discount", "total", "unit_price", "amount"}
 EXT = {"pdf": "pdf", "jpeg": "jpg", "png": "png"}
 NOT_FOUND = "Not found on the page."
 
@@ -91,11 +91,14 @@ def _read_words(store: FileStore, doc: Document, page: Page, ocr: OCREngine) -> 
     return PageWords(page.page_no, r.words, r.engine, r.version, r.mean_conf)
 
 
-def _norm_value(key: str, raw: str | None, currency: str | None) -> dict[str, Any] | None:
+def norm_value(key: str, raw: str | None, currency: str | None) -> dict[str, Any] | None:
     if raw is None:
         return None
     if key in AMOUNT_KEYS:
         return N.amount_norm(raw, currency)
+    if key == "qty":
+        q = N.parse_amount(raw)
+        return {"number": f"{q:f}"} if q is not None else None
     if key == "invoice_date":
         iso = N.parse_date(raw)
         return {"date": iso} if iso else None
@@ -125,7 +128,7 @@ def run_extraction(session: Session, store: FileStore, doc_id: str, *, ocr: OCRE
         t0 = _now()
         pw = _read_words(store, doc, p, ocr)
         run = ProcessingRun(document_id=doc.id, page_id=p.id, stage="ocr", tool=pw.tool, tool_version=pw.tool_version,
-                            params={"mean_conf": pw.mean_conf}, started_at=t0, ended_at=_now(), status="ok",
+                            params={"role": "primary", "mean_conf": pw.mean_conf}, started_at=t0, ended_at=_now(), status="ok",
                             output={"words": [{"t": w.text, "b": list(w.bbox), "c": w.conf} for w in pw.words]})
         session.add(run)
         session.flush()
@@ -170,7 +173,7 @@ def run_extraction(session: Session, store: FileStore, doc_id: str, *, ocr: OCRE
             a = align(value, words)
             bbox = a.bbox
             conf = sum(w.conf for w in a.words) / len(a.words) if a.words else None
-        cand = Candidate(field_id=field.id, value_raw=value, value_norm=_norm_value(key, value, currency), page_no=pages[0].page_no,
+        cand = Candidate(field_id=field.id, value_raw=value, value_norm=norm_value(key, value, currency), page_no=pages[0].page_no,
                          bbox=[round(x, 5) for x in bbox] if bbox else None, run_id=ex_run.id, method=f"{page_words[0].tool}+{raw.method}",
                          tool_version=page_words[0].tool_version, origin="extract",
                          heuristic_confidence=round(conf, 3) if conf is not None else None)

@@ -4,12 +4,15 @@ from __future__ import annotations
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.db.models import Candidate, Document, Field, RecoveryAttempt, ReviewEvent, ReviewItem
+from app.db.models import Candidate, Document, Field, RecoveryAttempt, ReviewEvent, ReviewItem, ValidationResult
 from app.schemas import contract as C
 
 
 def iso(dt: object) -> str:
     return dt.isoformat().replace("+00:00", "Z") if hasattr(dt, "isoformat") else str(dt)
+
+
+CONTRACT_ORIGIN = {"extract": "initial_extraction"}  # internal origin -> contract vocabulary (attempt ids pass through)
 
 
 def image_url(doc_id: str, page_no: int) -> str:
@@ -50,14 +53,21 @@ def _field(session: Session, f: Field) -> C.ExtractedField:
     attempts = session.scalars(select(RecoveryAttempt.id).where(RecoveryAttempt.field_id == f.id).order_by(RecoveryAttempt.attempt_no)).all()
     review = session.execute(select(ReviewEvent).join(ReviewItem, ReviewItem.id == ReviewEvent.review_item_id)
                              .where(ReviewItem.field_id == f.id).order_by(ReviewEvent.id.desc())).scalars().first()
+    validators: list[C.ValidatorResult] = []
+    if cur:
+        latest: dict[str, ValidationResult] = {}
+        for v in session.scalars(select(ValidationResult).where(ValidationResult.candidate_id == cur.id).order_by(ValidationResult.id)):
+            if v.validator != "gate":
+                latest[v.validator] = v
+        validators = [C.ValidatorResult(name=v.validator, status=v.status, detail=v.detail) for v in latest.values()]
     source = None
     if cur and cur.page_no is not None:
         source = C.Source(page_no=cur.page_no, bbox=cur.bbox, method=cur.method, tool_version=cur.tool_version)
     return C.ExtractedField(
         id=f.id, key=f.key, label=f.label, group=f.grp, value_raw=cur.value_raw if cur else None, value_norm=cur.value_norm if cur else None,
         status=f.status,
-        heuristic_confidence=cur.heuristic_confidence if cur else None, source=source, validators=[],
-        candidates=[C.Candidate(value_raw=c.value_raw, origin=c.origin, accepted=(c.id == f.current_candidate_id) if f.status in ("verified", "recovered") else None,
+        heuristic_confidence=cur.heuristic_confidence if cur else None, source=source, validators=validators,
+        candidates=[C.Candidate(value_raw=c.value_raw, origin=CONTRACT_ORIGIN.get(c.origin, c.origin), accepted=(c.id == f.current_candidate_id) if f.status in ("verified", "recovered") else None,
                                 rejected_reason=c.rejected_reason) for c in cands],
         attempt_ids=list(attempts), unresolved_reason=f.unresolved_reason,
         review=C.ReviewInfo(decision=review.decision, reviewer=review.reviewer, corrected_value=review.corrected_value,
@@ -79,3 +89,27 @@ def build_result(session: Session, doc: Document) -> C.DocumentResult:
         pages=[C.PageInfo(page_no=p.page_no, image_url=image_url(doc.id, p.page_no), width=p.width, height=p.height) for p in doc.pages],
         fields=[_field(session, f) for f in header],
         line_items=[C.LineItem(row=r, cells=cells) for r, cells in sorted(rows.items())])
+
+
+def review_items(session: Session) -> list[C.ReviewItem]:
+    """Pending review items, riskiest first. `risk` is a sort key (share of applicable checks that failed), not a probability."""
+    out: list[C.ReviewItem] = []
+    for item in session.scalars(select(ReviewItem).where(ReviewItem.status == "pending").order_by(ReviewItem.created_at)):
+        f = session.get(Field, item.field_id)
+        if f is None:
+            continue
+        doc = session.get(Document, f.document_id)
+        if doc is None:
+            continue
+        ef = _field(session, f)
+        applicable = [v for v in ef.validators if v.status != "na"]
+        risk = round(sum(v.status == "fail" for v in applicable) / len(applicable), 3) if applicable else 1.0
+        page = next((p for p in doc.pages if ef.source and p.page_no == ef.source.page_no), None)
+        failed = session.scalar(select(func.count()).select_from(RecoveryAttempt).where(RecoveryAttempt.field_id == f.id, RecoveryAttempt.outcome != "succeeded")) or 0
+        label = f.label if f.row_no is None else f"Item {f.row_no} {f.label}"
+        out.append(C.ReviewItem(id=item.id, document_id=doc.id, filename=doc.filename, field_key=f.key if f.row_no is None else f"li{f.row_no}.{f.key}",
+                                field_label=label, reason=item.reason, status="pending", risk=risk, page_no=ef.source.page_no if ef.source else None,
+                                bbox=ef.source.bbox if ef.source else None, image_url=image_url(doc.id, page.page_no) if page else None,
+                                page_width=page.width if page else None, page_height=page.height if page else None,
+                                candidates=ef.candidates, failed_attempts=failed))
+    return sorted(out, key=lambda r: -r.risk)

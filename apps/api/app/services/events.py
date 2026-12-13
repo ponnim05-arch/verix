@@ -12,11 +12,13 @@ from app.db.models import Candidate, Document, Field, ProcessingRun
 from app.schemas import contract as C
 from app.services.results import counts_for, iso
 
-STAGE_OF_RUN = {"classification": "classification", "ocr": "ocr", "extraction": "extraction"}
-LABEL = {"classification": "Classified", "ocr": "Text recognised", "extraction": "Fields extracted"}
-ACTIVE = {"classification": "Reading layout and keywords", "ocr": "Recognising text", "extraction": "Extracting fields"}
-LATER: list[tuple[C.Stage, str]] = [("error_detection", "Checks arrive with verification"), ("recovery", "Recovery arrives with the agent"),
-                                    ("source_verification", "Source checks arrive with verification")]
+STAGE_OF_RUN = {"classification": "classification", "ocr": "ocr", "extraction": "extraction", "error_detection": "error_detection",
+                "source_verification": "source_verification"}
+LABEL = {"classification": "Classified", "ocr": "Text recognised", "extraction": "Fields extracted", "error_detection": "Checks complete",
+         "source_verification": "Checked against the source"}
+ACTIVE = {"classification": "Reading layout and keywords", "ocr": "Recognising text", "extraction": "Extracting fields",
+          "error_detection": "Checking totals and formats", "source_verification": "Checking values against the page"}
+LATER: list[tuple[C.Stage, str]] = [("recovery", "Recovery arrives with the agent")]
 
 
 def events_for(session: Session, doc: Document) -> list[C.ProcessingEvent]:
@@ -47,11 +49,16 @@ def events_for(session: Session, doc: Document) -> list[C.ProcessingEvent]:
                     add(end, 4, type="field_extracted", stage="extraction", detail=f.label,
                         data={"key": f.key, "bbox": cand.bbox, "page_no": cand.page_no or 1})
     if "extraction" in seen:
+        last = runs[-1].ended_at or runs[-1].started_at
         for stage, detail in LATER:
-            add(doc.uploaded_at if not runs else runs[-1].ended_at or runs[-1].started_at, 5, type="stage_changed", stage=stage, state="skipped", detail=detail)
+            add(last, 5, type="stage_changed", stage=stage, state="skipped", detail=detail)
+        if "source_verification" in seen:
+            for f, label in session.execute(select(Field, Field.label).where(Field.document_id == doc.id, Field.status == "needs_review").order_by(Field.id)):
+                add(last, 5, type="needs_review", stage="source_verification", detail=label, data={"key": f.key})
         c = counts_for(session, doc.id)
-        add(runs[-1].ended_at or runs[-1].started_at, 6, type="job_finished",
-            detail=f"{c.fields} fields extracted, none verified yet",
-            data={"counts": {"verified": c.verified, "recovered": c.recovered, "needs_review": c.needs_review + c.unverified + c.unresolved}})
+        checked = "source_verification" in seen
+        detail = (f"{c.verified + c.recovered} of {c.fields} fields verified, {c.needs_review} need review, {c.unresolved} not found" if checked
+                  else f"{c.fields} fields extracted, none verified yet")
+        add(last, 6, type="job_finished", detail=detail, data={"counts": {"verified": c.verified, "recovered": c.recovered, "needs_review": c.needs_review + c.unverified}})
     ev.sort(key=lambda t: (t[0], t[1]))
     return [e for _, _, e in ev]

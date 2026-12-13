@@ -42,3 +42,10 @@ def get_extractor() -> Extractor:
     if get_settings().provider != "fake" and provider.name != "fake":
         return LLMExtractor(provider)
     return RuleExtractor()
+
+
+@lru_cache
+def get_ocr_alt() -> OCREngine:
+    """Second reading from a differently-configured engine (ASSUMPTIONS A8); swap for PaddleOCR when available."""
+    ocr = load_yaml_config().get("ocr", {})
+    return TesseractEngine(psm=int(ocr.get("secondary_psm", 4)), name="tesseract_alt", preprocess=ocr.get("secondary_preprocess"))
