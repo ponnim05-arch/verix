@@ -21,7 +21,11 @@ from eval.runners.harness import RESULTS_DIR  # noqa: E402
 
 INK, INK2, INK3, LINE = "#0b1b33", "#2a3b55", "#5b6b82", "#e3e7ed"
 STYLE = {"A": {"color": "#7f8ca0", "marker": "s", "name": "A  single pass"}, "B": {"color": "#9a5b00", "marker": "^", "name": "B  blind retry"},
-         "C": {"color": "#2457e6", "marker": "o", "name": "C  VERIX"}, "D": {"color": "#0b7a6b", "marker": "D", "name": "D  VERIX, learned"}}
+         "C": {"color": "#2457e6", "marker": "o", "name": "C  VERIX"}, "D": {"color": "#00897b", "marker": "D", "name": "D  VERIX, learned"},
+         # ablation variants; the five-colour set passes the palette validator (chroma, CVD separation, contrast) and every series also has its own marker
+         "C_random": {"color": "#c4311f", "marker": "v", "name": "C-random  rules diagnosis, random action"},
+         "D_diag": {"color": "#8a5cc2", "marker": "P", "name": "D-diag  learned diagnosis, rule policy"},
+         "D_pol": {"color": "#b87500", "marker": "X", "name": "D-pol  rules diagnosis, learned policy"}}
 
 
 def _setup() -> None:
@@ -133,7 +137,7 @@ def fig_by_fault(m: dict[str, Any], man: dict[str, Any], out: Path) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default=None, help="a run directory name in eval/results (default: the latest)")
-    ap.add_argument("--kind", default=None, choices=["pilot", "full"])
+    ap.add_argument("--kind", default=None, choices=["pilot", "full", "ablation"])
     a = ap.parse_args()
     run = RESULTS_DIR / a.run if a.run else latest_run(a.kind)
     m, man = json.loads((run / "metrics.json").read_text()), json.loads((run / "manifest.json").read_text())
