@@ -1,3 +1,10 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]  # the folders next to it (migrations, tests) are not part of the installed package
+
 [project]
 name = "verix-api"
 version = "0.1.0"
