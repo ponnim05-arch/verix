@@ -25,4 +25,9 @@ describe("processing reducer over the scripted stream", () => {
     expect(s.boxes.length).toBeGreaterThan(5);
     expect(s.recoveries.map((r) => r.outcome)).toEqual(["succeeded", "failed"]);
   });
+  it("ignores stages the stepper does not show (the backend emits a report stage)", () => {
+    const { s: before } = run();
+    const after = reduce(before, { type: "stage_changed", stage: "report", state: "active", ts: "2025-01-01T00:00:00Z" } as never);
+    expect(Object.keys(after.stages)).toEqual(Object.keys(before.stages));
+  });
 });

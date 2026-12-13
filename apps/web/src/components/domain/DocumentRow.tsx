@@ -5,8 +5,10 @@ import type { DocumentSummary } from "@/lib/types";
 import { StatusPill, type PillStatus } from "./StatusPill";
 
 export function documentPillStatus(d: DocumentSummary): PillStatus {
+  if (d.processing) return "processing";
   if (d.status === "failed") return "failed";
-  if (d.counts.needs_review > 0) return "needs_review";
+  if (d.counts.needs_review > 0 || d.status === "needs_review") return "needs_review";
+  if ((d.counts.unverified ?? 0) > 0) return "unverified";
   if (d.counts.recovered > 0) return "recovered";
   return "verified";
 }

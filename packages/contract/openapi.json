@@ -198,6 +198,11 @@
             "title": "Page Count",
             "type": "integer"
           },
+          "processing": {
+            "default": false,
+            "title": "Processing",
+            "type": "boolean"
+          },
           "status": {
             "enum": [
               "verified",
@@ -767,6 +772,17 @@
           "document_id": {
             "title": "Document Id",
             "type": "string"
+          },
+          "seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seq"
           },
           "stage": {
             "anyOf": [
@@ -1688,7 +1704,7 @@
     },
     "/api/v1/documents/{document_id}/events": {
       "get": {
-        "description": "Server-Sent Events stream of ProcessingEvent objects (text/event-stream). Send `Accept: application/json` for the same events as a JSON array (polling fallback).",
+        "description": "Server-Sent Events stream of ProcessingEvent objects (text/event-stream) for the document's latest job, with heartbeats; resumes from `Last-Event-ID`. Send `Accept: application/json` (and `?after=<seq>`) for the same events as a JSON array: the polling fallback. 204 when the document has no job.",
         "operationId": "events_api_v1_documents__document_id__events_get",
         "parameters": [
           {
@@ -1698,6 +1714,16 @@
             "schema": {
               "title": "Document Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "title": "After",
+              "type": "integer"
             }
           }
         ],
@@ -1809,7 +1835,7 @@
           }
         },
         "responses": {
-          "200": {
+          "202": {
             "content": {
               "application/json": {
                 "schema": {

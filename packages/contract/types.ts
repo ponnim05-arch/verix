@@ -49,7 +49,7 @@ export interface paths {
         };
         /**
          * Events
-         * @description Server-Sent Events stream of ProcessingEvent objects (text/event-stream). Send `Accept: application/json` for the same events as a JSON array (polling fallback).
+         * @description Server-Sent Events stream of ProcessingEvent objects (text/event-stream) for the document's latest job, with heartbeats; resumes from `Last-Event-ID`. Send `Accept: application/json` (and `?after=<seq>`) for the same events as a JSON array: the polling fallback. 204 when the document has no job.
          */
         get: operations["events_api_v1_documents__document_id__events_get"];
         put?: never;
@@ -324,6 +324,11 @@ export interface components {
             /** Page Count */
             page_count: number;
             /**
+             * Processing
+             * @default false
+             */
+            processing: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -517,6 +522,8 @@ export interface components {
             detail?: string | null;
             /** Document Id */
             document_id: string;
+            /** Seq */
+            seq?: number | null;
             /** Stage */
             stage?: ("uploaded" | "classification" | "ocr" | "extraction" | "error_detection" | "recovery" | "source_verification" | "report") | null;
             /** State */
@@ -881,7 +888,9 @@ export interface operations {
     };
     events_api_v1_documents__document_id__events_get: {
         parameters: {
-            query?: never;
+            query?: {
+                after?: number;
+            };
             header?: never;
             path: {
                 document_id: string;
@@ -956,7 +965,7 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            200: {
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };

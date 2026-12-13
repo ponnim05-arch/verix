@@ -15,7 +15,12 @@ from app import deps
 from app.db.models import Base, Candidate, Field
 from app.db.session import make_engine
 from app.main import create_app
+from app.processing.extract import RuleExtractor
+from app.processing.ocr_tesseract import TesseractEngine
 from app.storage import LocalFileStore
+from app.validators.base import ValidatorConfig
+from app.workflow.graph import WorkflowDeps
+from app.workflow.runner import JobRunner
 
 pytestmark = pytest.mark.skipif(shutil.which("tesseract") is None, reason="tesseract not installed")
 
@@ -28,12 +33,11 @@ def env(tmp_path: Path) -> Iterator[tuple[TestClient, sessionmaker[Session]]]:
     store = LocalFileStore(tmp_path / "store")
     app = create_app()
 
-    def _db() -> Iterator[Session]:
-        with factory() as s:
-            yield s
-
-    app.dependency_overrides[deps.get_db] = _db
+    runner = JobRunner(WorkflowDeps(factory=factory, store=store, ocr=TesseractEngine(6), ocr_alt=TesseractEngine(6, name="tesseract_alt", preprocess="enhance"),
+                                    extractor=RuleExtractor(), provider=None, validator_cfg=ValidatorConfig.from_config()), inline=True)
+    app.dependency_overrides[deps.get_factory] = lambda: factory
     app.dependency_overrides[deps.get_store] = lambda: store
+    app.dependency_overrides[deps.get_runner] = lambda: runner
     with TestClient(app) as c:
         yield c, factory
 
@@ -145,8 +149,8 @@ def test_user_category_is_respected_and_reprocess_is_idempotent(env: tuple[TestC
     assert doc["category"] == "receipt" and doc["category_source"] == "user"
     with factory() as s:
         n = s.query(Candidate).count()
-    job = c.post(f"/api/v1/documents/{doc['id']}/process").json()
-    assert job["state"] == "completed"
+    r = c.post(f"/api/v1/documents/{doc['id']}/process")
+    assert r.status_code == 202 and r.json()["state"] == "completed"  # the inline test runner finishes before returning
     with factory() as s:
         assert s.query(Candidate).count() == n  # evidence is append-only; nothing re-written
 

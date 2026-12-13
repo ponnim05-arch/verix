@@ -35,7 +35,6 @@ export function Upload() {
   const submit = useMutation({
     mutationFn: async () => {
       const docs = await api.upload(ready.map((i) => i.file), choice === "auto" ? undefined : choice);
-      await Promise.all(docs.map((d) => api.process(d.id)));
       return docs;
     },
     onSuccess: (docs) => {

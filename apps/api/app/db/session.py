@@ -22,6 +22,9 @@ def make_engine(url: str) -> Engine:
         @event.listens_for(engine, "connect")
         def _fk(dbapi_conn, _rec):  # type: ignore[no-untyped-def]
             dbapi_conn.execute("PRAGMA foreign_keys=ON")
+            if ":memory:" not in url and url != "sqlite://":
+                dbapi_conn.execute("PRAGMA journal_mode=WAL")  # readers (event stream) never block the job's writers
+                dbapi_conn.execute("PRAGMA busy_timeout=5000")
     return engine
 
 

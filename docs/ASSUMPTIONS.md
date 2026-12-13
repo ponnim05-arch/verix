@@ -27,3 +27,10 @@ After P5 every field leaves this state: the gate is the only path to verified or
   all of them are held, because the conflict cannot be localised.
 - **Blocking soft checks.** A disagreeing second reading or an invalid GSTIN checksum blocks the gate (`validators.blocking_soft`); GST slab consistency is advisory only.
 - **A review "correct" keeps `needs_review`.** A human value is never labelled verified (invariant 6); the review decision is shown as its own badge.
+
+## A9: Workflow order and live-stream configuration (P6)
+- The LangGraph workflow runs OCR before classification (`ingest, parse_ocr, classify, extract, validate, source_verify, recovery, report`), because the classifier reads OCR text. The TRD lists classification first; the UI stepper keeps the spec's order and shows each stage's own state, so the order of the stages in the list and the order they run in can differ.
+- A `report` stage is emitted by the backend for the final summary. The stepper has no row for it, so the UI ignores it.
+- New config keys (all in `configs/default.yaml`): `sse.heartbeat_s` (5), `sse.poll_interval_s`, `sse.max_stream_s`, `jobs.workers`, `jobs.stage_delay_s` (0; a non-zero value only paces stages for demos and screenshots).
+- The stream sends a named `heartbeat` event. The client treats 15 s of silence as a dropped connection, because some proxies (including the Vite dev proxy) keep the browser's stream open after the API behind them dies.
+- An interrupted job (API restart) is marked failed by `fail_orphaned_jobs`; the user sees "Processing stopped at <stage>" with Try again.

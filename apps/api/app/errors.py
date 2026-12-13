@@ -15,6 +15,12 @@ def error_response(status: int, code: str, message: str, details: dict[str, obje
     return JSONResponse(status_code=status, content={"error": {"code": code, "message": message, "details": details}})
 
 
+class ApiError(Exception):
+    def __init__(self, status: int, code: str, message: str, details: dict[str, object] | None = None) -> None:
+        super().__init__(message)
+        self.status, self.code, self.message, self.details = status, code, message, details
+
+
 class NotFound(Exception):
     def __init__(self, what: str) -> None:
         super().__init__(what)
@@ -24,6 +30,10 @@ class NotFound(Exception):
 def install(app: FastAPI) -> None:
     @app.exception_handler(UploadError)
     async def _upload(_: Request, exc: UploadError) -> JSONResponse:
+        return error_response(exc.status, exc.code, exc.message, exc.details)
+
+    @app.exception_handler(ApiError)
+    async def _api(_: Request, exc: ApiError) -> JSONResponse:
         return error_response(exc.status, exc.code, exc.message, exc.details)
 
     @app.exception_handler(NotFound)

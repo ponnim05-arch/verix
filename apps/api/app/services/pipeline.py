@@ -111,40 +111,67 @@ def norm_value(key: str, raw: str | None, currency: str | None) -> dict[str, Any
     return None
 
 
-def run_extraction(session: Session, store: FileStore, doc_id: str, *, ocr: OCREngine, extractor: Extractor,
-                   provider: LLMProvider | None = None) -> Document:
-    """Classify, OCR and extract. Fields/candidates are inserted; existing ones are never modified (append-only)."""
+def _page_words_from_runs(session: Session, doc: Document) -> list[PageWords]:
+    out: list[PageWords] = []
+    page_no = {p.id: p.page_no for p in doc.pages}
+    for r in session.scalars(select(ProcessingRun).where(ProcessingRun.document_id == doc.id, ProcessingRun.stage == "ocr").order_by(ProcessingRun.id)):
+        if (r.params or {}).get("role", "primary") != "primary" or r.page_id is None:
+            continue
+        words = [Word(w["t"], tuple(w["b"]), w["c"]) for w in (r.output or {}).get("words", [])]
+        out.append(PageWords(page_no[r.page_id], words, r.tool, r.tool_version, float((r.params or {}).get("mean_conf", 0.0))))
+    return sorted(out, key=lambda x: x.page_no)
+
+
+def stage_ocr(session: Session, store: FileStore, doc_id: str, *, ocr: OCREngine) -> list[PageWords]:
+    """Primary reading: PDF text layer or OCR, one ProcessingRun per page with the words kept for later stages. Idempotent."""
+    doc = session.get(Document, doc_id)
+    if doc is None:
+        raise KeyError(doc_id)
+    existing = _page_words_from_runs(session, doc)
+    if existing:
+        return existing
+    out: list[PageWords] = []
+    for p in sorted(doc.pages, key=lambda p: p.page_no):
+        t0 = _now()
+        pw = _read_words(store, doc, p, ocr)
+        session.add(ProcessingRun(document_id=doc.id, page_id=p.id, stage="ocr", tool=pw.tool, tool_version=pw.tool_version,
+                                  params={"role": "primary", "mean_conf": pw.mean_conf}, started_at=t0, ended_at=_now(), status="ok",
+                                  output={"words": [{"t": w.text, "b": list(w.bbox), "c": w.conf} for w in pw.words]}))
+        out.append(pw)
+    session.commit()
+    return out
+
+
+def stage_classify(session: Session, doc_id: str, *, provider: LLMProvider | None = None) -> str:
+    """Rules first; a model only when ambiguous, and never over a category the user chose."""
+    doc = session.get(Document, doc_id)
+    if doc is None:
+        raise KeyError(doc_id)
+    if doc.category_source == "user" or session.scalar(select(ProcessingRun.id).where(ProcessingRun.document_id == doc_id, ProcessingRun.stage == "classification").limit(1)):
+        return doc.category
+    pws = _page_words_from_runs(session, doc)
+    text = "\n".join(ln.text for pw in pws for ln in group_lines(pw.words))
+    first = sorted(doc.pages, key=lambda p: p.page_no)[0]
+    t0 = _now()
+    c = classify(text, aspect=first.width / first.height if first.height else None, provider=provider)
+    doc.category = c.category
+    session.add(ProcessingRun(document_id=doc.id, stage="classification", tool=f"classify_{c.source}", params={"score": c.score},
+                              started_at=t0, ended_at=_now(), status="ok"))
+    session.commit()
+    return doc.category
+
+
+def stage_extract(session: Session, store: FileStore, doc_id: str, *, extractor: Extractor) -> Document:
+    """Extract fields from the persisted reading. Candidates are inserted; existing ones are never modified (append-only)."""
     doc = session.get(Document, doc_id)
     if doc is None:
         raise KeyError(doc_id)
     if session.scalar(select(Field.id).where(Field.document_id == doc_id).limit(1)):
         return doc  # already extracted; re-extraction goes through recovery, which appends candidates
     pages = sorted(doc.pages, key=lambda p: p.page_no)
-
-    # OCR / text layer -> one ProcessingRun per page, words kept so later stages can re-use them
-    page_words: list[PageWords] = []
-    runs: dict[int, ProcessingRun] = {}
-    for p in pages:
-        t0 = _now()
-        pw = _read_words(store, doc, p, ocr)
-        run = ProcessingRun(document_id=doc.id, page_id=p.id, stage="ocr", tool=pw.tool, tool_version=pw.tool_version,
-                            params={"role": "primary", "mean_conf": pw.mean_conf}, started_at=t0, ended_at=_now(), status="ok",
-                            output={"words": [{"t": w.text, "b": list(w.bbox), "c": w.conf} for w in pw.words]})
-        session.add(run)
-        session.flush()
-        runs[p.page_no] = run
-        page_words.append(pw)
-
-    # Classification (rules first; a model only when ambiguous, and only if the user has not chosen)
-    all_text = "\n".join(ln.text for pw in page_words for ln in group_lines(pw.words))
-    if doc.category_source != "user":
-        first = pages[0]
-        c = classify(all_text, aspect=first.width / first.height if first.height else None, provider=provider)
-        doc.category = c.category
-        session.add(ProcessingRun(document_id=doc.id, stage="classification", tool=f"classify_{c.source}", params={"score": c.score},
-                                  started_at=_now(), ended_at=_now(), status="ok"))
-
-    # Extraction runs on the first page's words (multi-page documents: line items continue across pages)
+    page_words = _page_words_from_runs(session, doc)
+    if not page_words:
+        raise RuntimeError("extract stage ran before the reading stage")
     words = [w for pw in page_words for w in pw.words] if len(page_words) == 1 else page_words[0].words
     image = store.get(pages[0].image_path)
     t0 = _now()
@@ -193,3 +220,11 @@ def run_extraction(session: Session, store: FileStore, doc_id: str, *, ocr: OCRE
     doc.status = "needs_review"  # nothing has passed the verification gate yet
     session.commit()
     return doc
+
+
+def run_extraction(session: Session, store: FileStore, doc_id: str, *, ocr: OCREngine, extractor: Extractor,
+                   provider: LLMProvider | None = None) -> Document:
+    """All three stages in order (used by tests and by the non-graph path)."""
+    stage_ocr(session, store, doc_id, ocr=ocr)
+    stage_classify(session, doc_id, provider=provider)
+    return stage_extract(session, store, doc_id, extractor=extractor)

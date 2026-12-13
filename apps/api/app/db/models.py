@@ -67,6 +67,20 @@ class JobStage(Base):
     detail: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
+class JobEvent(Base):
+    """Append-only log of what a job did, in order. The SSE stream and the polling fallback both read this table."""
+    __tablename__ = "job_events"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)  # global, monotonically increasing; used as SSE id and `after` cursor
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.id"), index=True)
+    job_id: Mapped[str] = mapped_column(ForeignKey("jobs.id"), index=True)
+    ts: Mapped[datetime] = mapped_column(default=utcnow)
+    type: Mapped[str] = mapped_column(String)
+    stage: Mapped[str | None] = mapped_column(String, nullable=True)
+    state: Mapped[str | None] = mapped_column(String, nullable=True)
+    detail: Mapped[str | None] = mapped_column(Text, nullable=True)
+    data: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+
+
 class ProcessingRun(Base):
     __tablename__ = "processing_runs"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
@@ -222,6 +236,6 @@ def _block_delete(_mapper: object, _conn: object, target: object) -> None:
     raise AppendOnlyViolation(f"{type(target).__name__} rows are append-only")
 
 
-for _model in (Candidate, ValidationResult, ReviewEvent):
+for _model in (Candidate, ValidationResult, ReviewEvent, JobEvent):
     event.listen(_model, "before_update", _block_update)
     event.listen(_model, "before_delete", _block_delete)

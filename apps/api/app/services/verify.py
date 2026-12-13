@@ -1,6 +1,7 @@
 """Verification stage: independent second reading, validators, gate. Stages `error_detection` and `source_verification`."""
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Any
 
@@ -70,36 +71,71 @@ def build_context(session: Session, doc: Document, cfg: ValidatorConfig, today: 
     return ctx, {f.id: f for f in fields}, cands
 
 
-def verify_document(session: Session, store: FileStore, doc_id: str, *, ocr_alt: OCREngine, cfg: ValidatorConfig | None = None,
-                    today: date | None = None) -> Document:
+@dataclass
+class Detection:
+    """Output of the error-detection stage, handed to source verification (held in the workflow state, never written to a field)."""
+    results: dict[str, dict[str, VerifierResult]]
+    pending: set[str]
+    failing: dict[str, list[str]]  # field_id -> failed validator names
+
+
+def stage_error_detection(session: Session, doc_id: str, *, cfg: ValidatorConfig | None = None, today: date | None = None) -> Detection:
+    """Format and consistency checks (schema, arithmetic) over everything that was extracted."""
     doc = session.get(Document, doc_id)
     if doc is None:
         raise KeyError(doc_id)
     cfg = cfg or ValidatorConfig.from_config()
-    ensure_secondary_reading(session, store, doc, ocr_alt)
     ctx, fields, cands = build_context(session, doc, cfg, today)
     pending = {fid for fid, f in fields.items() if fid in cands and f.status == "unverified"}
-    if not pending:
-        return doc
+    t0 = _now()
+    group = [v for v in build_verifiers(cfg) if v.name in GROUP_DETECT]
+    results = run_all(ctx, group)
+    failing = {fid: sorted(n for n, r in per.items() if r.status == "fail") for fid, per in results.items() if fid in pending}
+    failing = {k: v for k, v in failing.items() if v}
+    if pending:
+        session.add(ProcessingRun(document_id=doc.id, stage="error_detection", tool="validators.schema+arithmetic", started_at=t0, ended_at=_now(),
+                                  status="ok", params=_params(cfg)))
+        session.commit()
+    return Detection(results, pending, failing)
 
-    verifiers = build_verifiers(cfg)
-    results: dict[str, dict[str, VerifierResult]] = {f.field_id: {} for f in ctx.fields}
-    for stage, names, tool in (("error_detection", {"schema", "arithmetic"}, "validators.schema+arithmetic"),
-                               ("source_verification", None, "validators.grounding+legibility+crossengine+gstin+gst_consistency")):
-        t0 = _now()
-        group = [v for v in verifiers if (v.name in names if names else v.name not in {"schema", "arithmetic"})]
-        for fid, per in run_all(ctx, group).items():
-            results.setdefault(fid, {}).update(per)
-        session.add(ProcessingRun(document_id=doc.id, stage=stage, tool=tool, started_at=t0, ended_at=_now(), status="ok", params=_params(cfg)))
-    for fid in sorted(pending):
-        f, c = fields[fid], cands[fid]
+
+def stage_source_verification(session: Session, store: FileStore, doc_id: str, *, ocr_alt: OCREngine, detection: Detection | None = None,
+                              cfg: ValidatorConfig | None = None, today: date | None = None) -> Document:
+    """Independent second reading, grounding/legibility/cross-engine checks, then the gate decides each field."""
+    doc = session.get(Document, doc_id)
+    if doc is None:
+        raise KeyError(doc_id)
+    cfg = cfg or ValidatorConfig.from_config()
+    detection = detection or stage_error_detection(session, doc_id, cfg=cfg, today=today)
+    if not detection.pending:
+        return doc
+    t0 = _now()
+    ensure_secondary_reading(session, store, doc, ocr_alt)
+    ctx, fields, cands = build_context(session, doc, cfg, today)
+    group = [v for v in build_verifiers(cfg) if v.name not in GROUP_DETECT]
+    results: dict[str, dict[str, VerifierResult]] = {fid: dict(per) for fid, per in detection.results.items()}
+    for fid, per in run_all(ctx, group).items():
+        results.setdefault(fid, {}).update(per)
+    for fid in sorted(detection.pending):
         res = results.get(fid, {})
-        gate.decide_extracted(session, f, c, res, aggregate(res, cfg))
+        gate.decide_extracted(session, fields[fid], cands[fid], res, aggregate(res, cfg))
+    session.add(ProcessingRun(document_id=doc.id, stage="source_verification", tool="validators.grounding+legibility+crossengine+gstin+gst_consistency+gate",
+                              started_at=t0, ended_at=_now(), status="ok", params=_params(cfg)))
     doc.status = document_status(counts_for(session, doc.id))
     session.flush()
     assert_invariants(session, doc.id)  # a broken invariant fails the job loudly instead of shipping a wrong label
     session.commit()
     return doc
+
+
+def verify_document(session: Session, store: FileStore, doc_id: str, *, ocr_alt: OCREngine, cfg: ValidatorConfig | None = None,
+                    today: date | None = None) -> Document:
+    cfg = cfg or ValidatorConfig.from_config()
+    det = stage_error_detection(session, doc_id, cfg=cfg, today=today)
+    return stage_source_verification(session, store, doc_id, ocr_alt=ocr_alt, detection=det, cfg=cfg, today=today)
+
+
+GROUP_DETECT = {"schema", "arithmetic"}
 
 
 def _params(cfg: ValidatorConfig) -> dict[str, Any]:

@@ -1,20 +1,24 @@
 """Overview, review, reports, events, lineage (TRD Section 7). Review and events are completed in P6-P7."""
 from __future__ import annotations
 
+import asyncio
+import time
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
+from app.config import load_yaml_config
 from app.db.models import Document, Field, RecoveryAttempt
-from app.deps import get_db
+from app.deps import get_db, get_factory
 from app.errors import NotFound
 from app.schemas import contract as C
 from app.services import results
-from app.services.events import events_for
+from app.services.events import TERMINAL, latest_job, read_events, sse_frame
 
 router = APIRouter()
 Db = Annotated[Session, Depends(get_db)]
@@ -38,17 +42,44 @@ def overview(db: Db) -> C.OverviewMetrics:
 
 
 @router.get("/documents/{document_id}/events", response_model=list[C.ProcessingEvent], tags=["events"],
-            description="Server-Sent Events stream of ProcessingEvent objects (text/event-stream). "
-                        "Send `Accept: application/json` for the same events as a JSON array (polling fallback).")
-def events(document_id: str, request: Request, db: Db) -> Response:
-    doc = db.get(Document, document_id)
-    if doc is None:
-        raise NotFound("This document")
-    evs = events_for(db, doc)
-    if "application/json" in request.headers.get("accept", "") and "text/event-stream" not in request.headers.get("accept", ""):
-        return JSONResponse([e.model_dump(mode="json") for e in evs])
-    body = "".join(f"data: {e.model_dump_json()}\n\n" for e in evs)
-    return Response(body, media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+            description="Server-Sent Events stream of ProcessingEvent objects (text/event-stream) for the document's latest job, with heartbeats; "
+                        "resumes from `Last-Event-ID`. Send `Accept: application/json` (and `?after=<seq>`) for the same events as a JSON array: "
+                        "the polling fallback. 204 when the document has no job.")
+async def events(document_id: str, request: Request, factory: Annotated[sessionmaker[Session], Depends(get_factory)], after: int = 0) -> Response:
+    with factory() as s:
+        if s.get(Document, document_id) is None:
+            raise NotFound("This document")
+        job = latest_job(s, document_id)
+        job_id = job.id if job else None
+        if job_id and "application/json" in request.headers.get("accept", "") and "text/event-stream" not in request.headers.get("accept", ""):
+            return JSONResponse([e.model_dump(mode="json") for e in read_events(s, job_id, after)])
+    if job_id is None:
+        return Response(status_code=204)  # EventSource stops retrying on 204
+    cursor = int(request.headers.get("last-event-id") or after or 0)
+    cfg = load_yaml_config().get("sse", {})
+    poll, beat, cap = float(cfg.get("poll_interval_s", 0.25)), float(cfg.get("heartbeat_s", 15)), float(cfg.get("max_stream_s", 900))
+
+    async def stream() -> AsyncIterator[str]:
+        nonlocal cursor
+        started = last_sent = time.monotonic()
+        yield "retry: 2000\n\n"
+        while time.monotonic() - started < cap:
+            if await request.is_disconnected():
+                return
+            with factory() as s:
+                batch = read_events(s, job_id, cursor)
+            for e in batch:
+                cursor = e.seq or cursor
+                last_sent = time.monotonic()
+                yield sse_frame(e)
+                if e.type in TERMINAL:
+                    return
+            if time.monotonic() - last_sent >= beat:
+                last_sent = time.monotonic()
+                yield "event: heartbeat\ndata: {}\n\n"
+            await asyncio.sleep(poll)
+
+    return StreamingResponse(stream(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 @router.get("/fields/{field_id}/lineage", response_model=C.ExtractedField, tags=["fields"])

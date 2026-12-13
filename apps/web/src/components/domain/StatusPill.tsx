@@ -1,12 +1,12 @@
 import clsx from "clsx";
-import { AlertTriangle, CheckCircle2, Circle, CircleDashed, Wrench, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Circle, CircleDashed, Loader2, Wrench, XCircle } from "lucide-react";
 import type { FieldStatus } from "@/lib/types";
 import { Tooltip } from "../primitives/Tooltip";
 
-export type PillStatus = FieldStatus | "failed";
+export type PillStatus = FieldStatus | "failed" | "processing";
 
 export const STATUS_LABEL: Record<PillStatus, string> = {
-  verified: "Verified", recovered: "Recovered", needs_review: "Needs review", unresolved: "Not found", unverified: "Not yet checked", failed: "Failed",
+  verified: "Verified", recovered: "Recovered", needs_review: "Needs review", unresolved: "Not found", unverified: "Not yet checked", failed: "Failed", processing: "Processing",
 };
 
 const tone: Record<PillStatus, string> = {
@@ -14,6 +14,7 @@ const tone: Record<PillStatus, string> = {
   needs_review: "bg-amber-50 text-amber-700", unresolved: "bg-transparent text-ink-500 border border-dashed border-line",
   unverified: "bg-transparent text-ink-500 border border-line",
   failed: "bg-red-50 text-red-700",
+  processing: "bg-blue-50 text-blue-700",
 };
 
 /** The Recovered mark: check in circle with a small repair mark (UI spec 3.1). */
@@ -33,6 +34,7 @@ export function StatusIcon({ status, size = 16 }: { status: PillStatus; size?: n
     case "needs_review": return <AlertTriangle size={size} strokeWidth={1.5} aria-hidden="true" />;
     case "unresolved": return <CircleDashed size={size} strokeWidth={1.5} aria-hidden="true" />;
     case "unverified": return <Circle size={size} strokeWidth={1.5} aria-hidden="true" />;
+    case "processing": return <Loader2 size={size} strokeWidth={1.5} aria-hidden="true" className="motion-safe:animate-spin" />;
     case "failed": return <XCircle size={size} strokeWidth={1.5} aria-hidden="true" />;
   }
 }

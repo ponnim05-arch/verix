@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { BeforeAfter } from "@/components/domain/BeforeAfter";
 import { actionLabel } from "@/components/domain/HealingTimeline";
-import { StageStepper } from "@/components/domain/StageStepper";
+import { STAGES, StageStepper } from "@/components/domain/StageStepper";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/primitives";
 import { api } from "@/lib/api";
@@ -51,7 +51,7 @@ export function Processing() {
           <StageStepper stages={state.stages} children={{ recovery: recoveryCard || undefined }} />
           {state.failed && (
             <div role="alert" className="mt-4 rounded-sm bg-red-50 p-4 text-red-700">
-              <p className="m-0 mb-3">Processing stopped at {state.failed.stage}. Your file is safe. Try again, or open the log.</p>
+              <p className="m-0 mb-3">Processing stopped at {STAGES.find((x) => x.id === state.failed?.stage)?.label.toLowerCase() ?? state.failed.stage}. Your file is safe. Try again, or open the log.</p>
               <div className="flex gap-2"><Button variant="primary" onClick={() => retry.mutate()}>Try again</Button><Button>Open log</Button></div>
             </div>
           )}

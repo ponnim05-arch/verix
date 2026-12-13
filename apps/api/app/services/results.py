@@ -4,7 +4,7 @@ from __future__ import annotations
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.db.models import Candidate, Document, Field, RecoveryAttempt, ReviewEvent, ReviewItem, ValidationResult
+from app.db.models import Candidate, Document, Field, Job, RecoveryAttempt, ReviewEvent, ReviewItem, ValidationResult
 from app.schemas import contract as C
 
 
@@ -44,7 +44,8 @@ def summarize(session: Session, doc: Document) -> C.DocumentSummary:
                               .where(Field.document_id == doc.id)) or 0
     return C.DocumentSummary(id=doc.id, filename=doc.filename, category=doc.category, category_source=doc.category_source,
                              status=document_status(counts), page_count=doc.page_count, uploaded_at=iso(doc.uploaded_at), counts=counts,
-                             attempts_total=attempts, is_sample=doc.is_sample)
+                             attempts_total=attempts, is_sample=doc.is_sample,
+                             processing=session.scalar(select(Job.id).where(Job.document_id == doc.id, Job.state.in_(("queued", "running"))).limit(1)) is not None)
 
 
 def _field(session: Session, f: Field) -> C.ExtractedField:

@@ -26,6 +26,8 @@ detector:
   blur_threshold: 100.0     # placeholders: tune on dev split only
   ocr_conf_min: 0.80
   garbage_char_ratio_max: 0.15
+sse: {heartbeat_s: 5, poll_interval_s: 0.25, max_stream_s: 900}
+jobs: {workers: 2, stage_delay_s: 0}
 limits: {max_file_mb: 20, max_pages: 20}
 privacy: {block_hosted_for_private_docs: true}
 demo: {enable_fault_injection: true, rate_limit_per_hour: 30}

@@ -28,7 +28,8 @@ export function reduce(s: ProcState, e: ProcessingEvent): ProcState {
   const d = e.data as Record<string, unknown> | null | undefined;
   switch (e.type) {
     case "stage_changed":
-      if (e.stage && e.state) {
+      // Stages the stepper does not show (e.g. "report") are ignored rather than crashing the reducer.
+      if (e.stage && e.state && e.stage in s.stages) {
         next.stages = { ...s.stages, [e.stage]: { state: e.state, detail: e.detail ?? undefined, elapsed: e.state === "pending" || e.state === "active" ? s.stages[e.stage].elapsed : off } };
         if (e.state === "failed") next.failed = { stage: e.stage };
       }
@@ -47,7 +48,8 @@ export function reduce(s: ProcState, e: ProcessingEvent): ProcState {
       next.counts = d?.["counts"] as ProcState["counts"];
       break;
     case "job_failed":
-      next.failed = { stage: e.stage ?? "unknown" };
+      // An interrupted job (e.g. the API restarted) has no stage of its own: name the one that was running.
+      next.failed = { stage: e.stage ?? Object.entries(s.stages).find(([, v]) => v.state === "active")?.[0] ?? "processing" };
       break;
     default:
   }

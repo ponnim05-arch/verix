@@ -54,6 +54,7 @@ class DocumentSummary(Model):
     counts: FieldCounts
     attempts_total: int
     is_sample: bool
+    processing: bool = False  # a job is queued or running
 
 
 # ---- 5.2 Document result -----------------------------------------------------
@@ -164,6 +165,7 @@ class RecoveryHistory(Model):
 
 # ---- 5.4 Processing events (SSE) ---------------------------------------------
 class ProcessingEvent(Model):
+    seq: int | None = None  # monotonically increasing; the SSE id and the `after` cursor for the polling fallback
     ts: str
     document_id: str
     type: EventType
