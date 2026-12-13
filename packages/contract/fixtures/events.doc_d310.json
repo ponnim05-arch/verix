@@ -1,0 +1,321 @@
+[
+  {
+    "ts": "2026-12-13T08:12:00.000Z",
+    "document_id": "doc_d310",
+    "type": "job_started",
+    "stage": null,
+    "state": null,
+    "detail": "Job started",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:00.100Z",
+    "document_id": "doc_d310",
+    "type": "stage_changed",
+    "stage": "uploaded",
+    "state": "done",
+    "detail": "Document uploaded",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:00.400Z",
+    "document_id": "doc_d310",
+    "type": "stage_changed",
+    "stage": "classification",
+    "state": "active",
+    "detail": "Reading layout and keywords",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:01.300Z",
+    "document_id": "doc_d310",
+    "type": "stage_changed",
+    "stage": "classification",
+    "state": "done",
+    "detail": "Receipt",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:01.500Z",
+    "document_id": "doc_d310",
+    "type": "stage_changed",
+    "stage": "ocr",
+    "state": "active",
+    "detail": "Recognising text",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:03.100Z",
+    "document_id": "doc_d310",
+    "type": "stage_changed",
+    "stage": "ocr",
+    "state": "done",
+    "detail": "Text recognised",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:03.300Z",
+    "document_id": "doc_d310",
+    "type": "stage_changed",
+    "stage": "extraction",
+    "state": "active",
+    "detail": "Extracting fields",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:03.560Z",
+    "document_id": "doc_d310",
+    "type": "field_extracted",
+    "stage": "extraction",
+    "state": "active",
+    "detail": "Vendor",
+    "data": {
+      "key": "vendor",
+      "page_no": 1,
+      "bbox": [
+        0.346,
+        0.0705,
+        0.654,
+        0.1005
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:03.820Z",
+    "document_id": "doc_d310",
+    "type": "field_extracted",
+    "stage": "extraction",
+    "state": "active",
+    "detail": "Invoice number",
+    "data": {
+      "key": "invoice_number",
+      "page_no": 1,
+      "bbox": [
+        0.1261,
+        0.1769,
+        0.2446,
+        0.1985
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:04.080Z",
+    "document_id": "doc_d310",
+    "type": "field_extracted",
+    "stage": "extraction",
+    "state": "active",
+    "detail": "Date",
+    "data": {
+      "key": "invoice_date",
+      "page_no": 1,
+      "bbox": [
+        0.6594,
+        0.1769,
+        0.8472,
+        0.1985
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:04.340Z",
+    "document_id": "doc_d310",
+    "type": "field_extracted",
+    "stage": "extraction",
+    "state": "active",
+    "detail": "Subtotal",
+    "data": {
+      "key": "subtotal",
+      "page_no": 1,
+      "bbox": [
+        0.758,
+        0.3636,
+        0.8856,
+        0.3869
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:04.600Z",
+    "document_id": "doc_d310",
+    "type": "field_extracted",
+    "stage": "extraction",
+    "state": "active",
+    "detail": "Tax",
+    "data": {
+      "key": "tax",
+      "page_no": 1,
+      "bbox": [
+        0.7767,
+        0.4036,
+        0.8856,
+        0.4269
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:04.860Z",
+    "document_id": "doc_d310",
+    "type": "field_extracted",
+    "stage": "extraction",
+    "state": "active",
+    "detail": "Total amount",
+    "data": {
+      "key": "total",
+      "page_no": 1,
+      "bbox": [
+        0.7494,
+        0.4423,
+        0.8861,
+        0.4673
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:05.060Z",
+    "document_id": "doc_d310",
+    "type": "stage_changed",
+    "stage": "extraction",
+    "state": "done",
+    "detail": "7 fields",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:05.260Z",
+    "document_id": "doc_d310",
+    "type": "stage_changed",
+    "stage": "error_detection",
+    "state": "active",
+    "detail": "Checking arithmetic and source grounding",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:05.860Z",
+    "document_id": "doc_d310",
+    "type": "failure_detected",
+    "stage": "error_detection",
+    "state": "active",
+    "detail": "invoice_date: F1",
+    "data": {
+      "attempt_id": "att_01",
+      "field_key": "invoice_date",
+      "category": "F1",
+      "signals": {
+        "ocr_conf": 0.58,
+        "crossengine_agreement": 0.0
+      }
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:06.060Z",
+    "document_id": "doc_d310",
+    "type": "stage_changed",
+    "stage": "error_detection",
+    "state": "done",
+    "detail": "1 failed checks",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:06.210Z",
+    "document_id": "doc_d310",
+    "type": "stage_changed",
+    "stage": "recovery",
+    "state": "active",
+    "detail": "Applying targeted recovery",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:06.510Z",
+    "document_id": "doc_d310",
+    "type": "recovery_started",
+    "stage": "recovery",
+    "state": "active",
+    "detail": "R2_alt_ocr_engine",
+    "data": {
+      "attempt_id": "att_01",
+      "field_key": "invoice_date",
+      "action": "R2_alt_ocr_engine"
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:07.335Z",
+    "document_id": "doc_d310",
+    "type": "recovery_finished",
+    "stage": "recovery",
+    "state": "active",
+    "detail": "failed",
+    "data": {
+      "attempt_id": "att_01",
+      "field_key": "invoice_date",
+      "outcome": "failed",
+      "before": "12/03/2026",
+      "after": "12/08/2026"
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:07.535Z",
+    "document_id": "doc_d310",
+    "type": "verification_result",
+    "stage": "recovery",
+    "state": "active",
+    "detail": "failed",
+    "data": {
+      "field_key": "invoice_date",
+      "outcome": "failed"
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:07.685Z",
+    "document_id": "doc_d310",
+    "type": "stage_changed",
+    "stage": "recovery",
+    "state": "done",
+    "detail": "Recovery finished",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:07.885Z",
+    "document_id": "doc_d310",
+    "type": "stage_changed",
+    "stage": "source_verification",
+    "state": "active",
+    "detail": "Confirming values against the source",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:08.035Z",
+    "document_id": "doc_d310",
+    "type": "needs_review",
+    "stage": "source_verification",
+    "state": "active",
+    "detail": "Date",
+    "data": {
+      "field_key": "invoice_date"
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:08.535Z",
+    "document_id": "doc_d310",
+    "type": "stage_changed",
+    "stage": "source_verification",
+    "state": "done",
+    "detail": "Source verified",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:08.735Z",
+    "document_id": "doc_d310",
+    "type": "job_finished",
+    "stage": null,
+    "state": null,
+    "detail": "Processing finished. 12 verified, 0 recovered, 1 needs review.",
+    "data": {
+      "counts": {
+        "fields": 13,
+        "verified": 12,
+        "recovered": 0,
+        "needs_review": 1,
+        "unresolved": 0
+      }
+    }
+  }
+]

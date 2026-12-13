@@ -1,0 +1,26 @@
+/* The only place colours and sizes are defined (UI spec 3, 15). Contrast pairs verified in docs/CONTRAST.md. */
+:root {
+  --ink-950: #07111f; --ink-900: #0b1b33; --ink-700: #2a3b55; --ink-500: #5b6b82;
+  --control: #7f8ca0; --line: #e3e7ed; --canvas: #f6f7f9; --surface: #ffffff; --surface-sunk: #eef1f5;
+  --blue-600: #2457e6; --blue-700: #1b45bd; --blue-50: #eaf0fe;
+  --green-700: #0f7b55; --green-50: #e6f4ee;
+  --amber-700: #9a5b00; --amber-50: #fff3d6;
+  --red-700: #b3302b; --red-50: #fbe9e8;
+  --evidence: rgb(36 87 230 / 0.18); --evidence-stroke: #2457e6;
+  --text: var(--ink-900); --text-2: var(--ink-700); --text-3: var(--ink-500);
+  --radius-sm: 6px; --radius-md: 10px; --radius-pill: 999px;
+  --e1: 0 1px 2px rgba(7, 17, 31, 0.06); --e2: 0 12px 32px rgba(7, 17, 31, 0.16);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 120ms; --dur-base: 200ms; --dur-slow: 360ms;
+  --font-display: "Newsreader Variable", "Newsreader", Georgia, serif;
+  --font-ui: "Hanken Grotesk Variable", "Hanken Grotesk", "Noto Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  --focus: #2457e6;
+}
+:root[data-theme="dark"] {
+  --canvas: #0a1220; --surface: #101b2e; --surface-sunk: #0d1727; --line: #1e2c44; --control: #5f7391;
+  --text: #e8edf5; --text-2: #9fb0c7; --text-3: #8497b3;
+  --green-700: #3dd6a0; --green-50: rgb(61 214 160 / 0.14); --amber-700: #f5b84b; --amber-50: rgb(245 184 75 / 0.14);
+  --red-700: #ff8a84; --red-50: rgb(255 138 132 / 0.14); --blue-50: rgb(91 139 255 / 0.16); --blue-600: #5b8bff; --blue-700: #7ca2ff;
+  --focus: #ffffff;
+}

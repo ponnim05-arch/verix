@@ -1,0 +1,92 @@
+[
+  {
+    "id": "doc_8f21",
+    "filename": "invoice_apex_0412.jpg",
+    "category": "invoice",
+    "category_source": "auto",
+    "status": "partially_verified",
+    "page_count": 1,
+    "uploaded_at": "2026-12-13T08:12:00Z",
+    "counts": {
+      "fields": 26,
+      "verified": 23,
+      "recovered": 1,
+      "needs_review": 1,
+      "unresolved": 1
+    },
+    "attempts_total": 2,
+    "is_sample": true
+  },
+  {
+    "id": "doc_a102",
+    "filename": "invoice_kaveri_0398.pdf",
+    "category": "invoice",
+    "category_source": "auto",
+    "status": "verified",
+    "page_count": 1,
+    "uploaded_at": "2026-12-13T08:12:00Z",
+    "counts": {
+      "fields": 22,
+      "verified": 22,
+      "recovered": 0,
+      "needs_review": 0,
+      "unresolved": 0
+    },
+    "attempts_total": 0,
+    "is_sample": true
+  },
+  {
+    "id": "doc_b077",
+    "filename": "receipt_77.png",
+    "category": "receipt",
+    "category_source": "auto",
+    "status": "partially_verified",
+    "page_count": 1,
+    "uploaded_at": "2026-12-13T08:12:00Z",
+    "counts": {
+      "fields": 16,
+      "verified": 15,
+      "recovered": 0,
+      "needs_review": 1,
+      "unresolved": 0
+    },
+    "attempts_total": 1,
+    "is_sample": true
+  },
+  {
+    "id": "doc_c204",
+    "filename": "statement_scan.pdf",
+    "category": "invoice",
+    "category_source": "auto",
+    "status": "verified",
+    "page_count": 1,
+    "uploaded_at": "2026-12-13T08:12:00Z",
+    "counts": {
+      "fields": 18,
+      "verified": 16,
+      "recovered": 2,
+      "needs_review": 0,
+      "unresolved": 0
+    },
+    "attempts_total": 2,
+    "is_sample": true
+  },
+  {
+    "id": "doc_d310",
+    "filename": "receipt_41.jpg",
+    "category": "receipt",
+    "category_source": "auto",
+    "status": "partially_verified",
+    "page_count": 1,
+    "uploaded_at": "2026-12-13T08:12:00Z",
+    "counts": {
+      "fields": 13,
+      "verified": 12,
+      "recovered": 0,
+      "needs_review": 1,
+      "unresolved": 0
+    },
+    "attempts_total": 1,
+    "is_sample": true
+  }
+]

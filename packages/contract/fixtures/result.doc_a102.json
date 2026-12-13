@@ -1,0 +1,1101 @@
+{
+  "document": {
+    "id": "doc_a102",
+    "filename": "invoice_kaveri_0398.pdf",
+    "category": "invoice",
+    "category_source": "auto",
+    "status": "verified",
+    "page_count": 1,
+    "uploaded_at": "2026-12-13T08:12:00Z",
+    "counts": {
+      "fields": 22,
+      "verified": 22,
+      "recovered": 0,
+      "needs_review": 0,
+      "unresolved": 0
+    },
+    "attempts_total": 0,
+    "is_sample": true
+  },
+  "pages": [
+    {
+      "page_no": 1,
+      "image_url": "/api/v1/documents/doc_a102/pages/1/image",
+      "width": 1654,
+      "height": 2339
+    }
+  ],
+  "fields": [
+    {
+      "key": "vendor",
+      "label": "Vendor",
+      "group": "parties",
+      "value_raw": "Kaveri Stationers",
+      "value_norm": null,
+      "status": "verified",
+      "heuristic_confidence": 0.97,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.0638,
+          0.0577,
+          0.4032,
+          0.0887
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "Kaveri Stationers",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_a102:vendor"
+    },
+    {
+      "key": "invoice_number",
+      "label": "Invoice number",
+      "group": "document",
+      "value_raw": "KS/0398",
+      "value_norm": null,
+      "status": "verified",
+      "heuristic_confidence": 0.97,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.0668,
+          0.1906,
+          0.1748,
+          0.2109
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "KS/0398",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_a102:invoice_number"
+    },
+    {
+      "key": "invoice_date",
+      "label": "Date",
+      "group": "document",
+      "value_raw": "02/03/2026",
+      "value_norm": {
+        "iso": "2026-03-02"
+      },
+      "status": "verified",
+      "heuristic_confidence": 0.97,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.3691,
+          0.1906,
+          0.5047,
+          0.2109
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "02/03/2026",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_a102:invoice_date"
+    },
+    {
+      "key": "currency",
+      "label": "Currency",
+      "group": "document",
+      "value_raw": "INR",
+      "value_norm": null,
+      "status": "verified",
+      "heuristic_confidence": 0.99,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.5989,
+          0.1906,
+          0.6476,
+          0.2109
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "INR",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_a102:currency"
+    },
+    {
+      "key": "customer_name",
+      "label": "Customer name",
+      "group": "parties",
+      "value_raw": "Northwind Logistics",
+      "value_norm": null,
+      "status": "verified",
+      "heuristic_confidence": 0.97,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.0668,
+          0.2804,
+          0.314,
+          0.3007
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "Northwind Logistics",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_a102:customer_name"
+    },
+    {
+      "key": "customer_gstin",
+      "label": "Customer GSTIN",
+      "group": "parties",
+      "value_raw": "33AADCN4321D1Z8",
+      "value_norm": null,
+      "status": "verified",
+      "heuristic_confidence": 0.97,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.5995,
+          0.282,
+          0.7947,
+          0.3002
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "33AADCN4321D1Z8",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_a102:customer_gstin"
+    },
+    {
+      "key": "subtotal",
+      "label": "Subtotal",
+      "group": "totals",
+      "value_raw": "8,737.50",
+      "value_norm": {
+        "amount": "8737.50",
+        "currency": "INR"
+      },
+      "status": "verified",
+      "heuristic_confidence": 0.97,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.8269,
+          0.5556,
+          0.9202,
+          0.5727
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "8,737.50",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_a102:subtotal"
+    },
+    {
+      "key": "tax",
+      "label": "Tax",
+      "group": "totals",
+      "value_raw": "1,572.75",
+      "value_norm": {
+        "amount": "1572.75",
+        "currency": "INR"
+      },
+      "status": "verified",
+      "heuristic_confidence": 0.97,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.8269,
+          0.5855,
+          0.9202,
+          0.6027
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "1,572.75",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_a102:tax"
+    },
+    {
+      "key": "discount",
+      "label": "Discount",
+      "group": "totals",
+      "value_raw": "0.00",
+      "value_norm": {
+        "amount": "0.00",
+        "currency": "INR"
+      },
+      "status": "verified",
+      "heuristic_confidence": 0.97,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.8687,
+          0.6155,
+          0.9202,
+          0.6326
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "0.00",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_a102:discount"
+    },
+    {
+      "key": "total",
+      "label": "Total amount",
+      "group": "totals",
+      "value_raw": "10,310.25",
+      "value_norm": {
+        "amount": "10310.25",
+        "currency": "INR"
+      },
+      "status": "verified",
+      "heuristic_confidence": 0.97,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.7924,
+          0.6438,
+          0.9208,
+          0.663
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "10,310.25",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_a102:total"
+    }
+  ],
+  "line_items": [
+    {
+      "row": 1,
+      "cells": {
+        "description": {
+          "key": "description",
+          "label": "Description",
+          "group": "line_items",
+          "value_raw": "Ring binder, A4",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.0798,
+              0.4359,
+              0.2462,
+              0.453
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "grounding",
+              "status": "pass",
+              "detail": null
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "Ring binder, A4",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_a102:item1:description"
+        },
+        "qty": {
+          "key": "qty",
+          "label": "Qty",
+          "group": "line_items",
+          "value_raw": "40",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.5789,
+              0.4359,
+              0.6094,
+              0.453
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "grounding",
+              "status": "pass",
+              "detail": null
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "40",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_a102:item1:qty"
+        },
+        "unit_price": {
+          "key": "unit_price",
+          "label": "Unit price",
+          "group": "line_items",
+          "value_raw": "85.00",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.7168,
+              0.4359,
+              0.7787,
+              0.453
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "grounding",
+              "status": "pass",
+              "detail": null
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "85.00",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_a102:item1:unit_price"
+        },
+        "amount": {
+          "key": "amount",
+          "label": "Amount",
+          "group": "line_items",
+          "value_raw": "3,400.00",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.8269,
+              0.4359,
+              0.9202,
+              0.453
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "arithmetic",
+              "status": "pass",
+              "detail": "qty × unit price = amount"
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "3,400.00",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_a102:item1:amount"
+        }
+      }
+    },
+    {
+      "row": 2,
+      "cells": {
+        "description": {
+          "key": "description",
+          "label": "Description",
+          "group": "line_items",
+          "value_raw": "Whiteboard marker, set of 4",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.0798,
+              0.4701,
+              0.3716,
+              0.4872
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "grounding",
+              "status": "pass",
+              "detail": null
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "Whiteboard marker, set of 4",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_a102:item2:description"
+        },
+        "qty": {
+          "key": "qty",
+          "label": "Qty",
+          "group": "line_items",
+          "value_raw": "25",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.5789,
+              0.4701,
+              0.6094,
+              0.4872
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "grounding",
+              "status": "pass",
+              "detail": null
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "25",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_a102:item2:qty"
+        },
+        "unit_price": {
+          "key": "unit_price",
+          "label": "Unit price",
+          "group": "line_items",
+          "value_raw": "140.00",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.7064,
+              0.4701,
+              0.7787,
+              0.4872
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "grounding",
+              "status": "pass",
+              "detail": null
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "140.00",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_a102:item2:unit_price"
+        },
+        "amount": {
+          "key": "amount",
+          "label": "Amount",
+          "group": "line_items",
+          "value_raw": "3,500.00",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.8269,
+              0.4701,
+              0.9202,
+              0.4872
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "arithmetic",
+              "status": "pass",
+              "detail": "qty × unit price = amount"
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "3,500.00",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_a102:item2:amount"
+        }
+      }
+    },
+    {
+      "row": 3,
+      "cells": {
+        "description": {
+          "key": "description",
+          "label": "Description",
+          "group": "line_items",
+          "value_raw": "Sticky notes, 3 inch",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.0798,
+              0.5043,
+              0.2984,
+              0.5214
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "grounding",
+              "status": "pass",
+              "detail": null
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "Sticky notes, 3 inch",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_a102:item3:description"
+        },
+        "qty": {
+          "key": "qty",
+          "label": "Qty",
+          "group": "line_items",
+          "value_raw": "60",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.5789,
+              0.5043,
+              0.6094,
+              0.5214
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "grounding",
+              "status": "pass",
+              "detail": null
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "60",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_a102:item3:qty"
+        },
+        "unit_price": {
+          "key": "unit_price",
+          "label": "Unit price",
+          "group": "line_items",
+          "value_raw": "32.50",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.7168,
+              0.5043,
+              0.7787,
+              0.5214
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "grounding",
+              "status": "pass",
+              "detail": null
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "32.50",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_a102:item3:unit_price"
+        },
+        "amount": {
+          "key": "amount",
+          "label": "Amount",
+          "group": "line_items",
+          "value_raw": "1,950.00",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.8269,
+              0.5043,
+              0.9202,
+              0.5214
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "arithmetic",
+              "status": "pass",
+              "detail": "qty × unit price = amount"
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "1,950.00",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_a102:item3:amount"
+        }
+      }
+    }
+  ]
+}

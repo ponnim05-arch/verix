@@ -1,0 +1,56 @@
+{
+  "document_id": "doc_d310",
+  "attempts": [
+    {
+      "id": "att_01",
+      "field_key": "invoice_date",
+      "failure": {
+        "category": "F1",
+        "signals": {
+          "ocr_conf": 0.58,
+          "crossengine_agreement": 0.0
+        },
+        "detector": "rules"
+      },
+      "action": "R2_alt_ocr_engine",
+      "params": {},
+      "policy": "rules",
+      "before": {
+        "value_raw": "12/03/2026",
+        "validators": [
+          {
+            "name": "crossengine",
+            "status": "fail",
+            "detail": null
+          }
+        ]
+      },
+      "after": {
+        "value_raw": "12/08/2026",
+        "validators": [
+          {
+            "name": "crossengine",
+            "status": "fail",
+            "detail": null
+          }
+        ]
+      },
+      "outcome": "failed",
+      "cost_usd": 0.0,
+      "latency_ms": 1650,
+      "started_at": "2026-12-13T08:12:06Z",
+      "ended_at": "2026-12-13T08:12:08Z"
+    }
+  ],
+  "unresolved": [
+    {
+      "field_key": "invoice_date",
+      "reason": "Readings disagree (12/03/2026 vs 12/08/2026)",
+      "candidates": [
+        "12/03/2026",
+        "12/08/2026"
+      ]
+    }
+  ],
+  "errors_detected": 1
+}

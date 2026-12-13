@@ -1,0 +1,115 @@
+{
+  "document_id": "doc_c204",
+  "attempts": [
+    {
+      "id": "att_01",
+      "field_key": "vendor",
+      "failure": {
+        "category": "F2",
+        "signals": {
+          "text_layer": true,
+          "garbage_ratio": 0.31,
+          "chars_per_page": 412.0
+        },
+        "detector": "rules"
+      },
+      "action": "R5_render_and_ocr",
+      "params": {
+        "dpi": 250
+      },
+      "policy": "rules",
+      "before": {
+        "value_raw": "Sunda ram Hard ware",
+        "validators": [
+          {
+            "name": "grounding",
+            "status": "fail",
+            "detail": "match ratio 0.52 in cited region"
+          }
+        ]
+      },
+      "after": {
+        "value_raw": "Sundaram Hardware",
+        "validators": [
+          {
+            "name": "grounding",
+            "status": "pass",
+            "detail": null
+          },
+          {
+            "name": "schema",
+            "status": "pass",
+            "detail": null
+          },
+          {
+            "name": "crossengine",
+            "status": "pass",
+            "detail": null
+          }
+        ]
+      },
+      "outcome": "succeeded",
+      "cost_usd": 0.0,
+      "latency_ms": 3480,
+      "started_at": "2026-12-13T08:12:07Z",
+      "ended_at": "2026-12-13T08:12:09Z"
+    },
+    {
+      "id": "att_02",
+      "field_key": "total",
+      "failure": {
+        "category": "F1",
+        "signals": {
+          "blur_score": 38.2,
+          "ocr_conf": 0.58,
+          "crossengine_agreement": 0.0
+        },
+        "detector": "rules"
+      },
+      "action": "R1_preprocess_reocr",
+      "params": {
+        "deskew": true,
+        "clahe": true,
+        "upscale": 2
+      },
+      "policy": "rules",
+      "before": {
+        "value_raw": "2,76,12.00",
+        "validators": [
+          {
+            "name": "arithmetic",
+            "status": "fail",
+            "detail": "items and tax add up to 27,612.00"
+          }
+        ]
+      },
+      "after": {
+        "value_raw": "27,612.00",
+        "validators": [
+          {
+            "name": "arithmetic",
+            "status": "pass",
+            "detail": null
+          },
+          {
+            "name": "grounding",
+            "status": "pass",
+            "detail": null
+          },
+          {
+            "name": "crossengine",
+            "status": "pass",
+            "detail": null
+          }
+        ]
+      },
+      "outcome": "succeeded",
+      "cost_usd": 0.0,
+      "latency_ms": 2910,
+      "started_at": "2026-12-13T08:12:06Z",
+      "ended_at": "2026-12-13T08:12:09Z"
+    }
+  ],
+  "unresolved": [],
+  "errors_detected": 2
+}

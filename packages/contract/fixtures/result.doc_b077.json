@@ -1,0 +1,807 @@
+{
+  "document": {
+    "id": "doc_b077",
+    "filename": "receipt_77.png",
+    "category": "receipt",
+    "category_source": "auto",
+    "status": "partially_verified",
+    "page_count": 1,
+    "uploaded_at": "2026-12-13T08:12:00Z",
+    "counts": {
+      "fields": 16,
+      "verified": 15,
+      "recovered": 0,
+      "needs_review": 1,
+      "unresolved": 0
+    },
+    "attempts_total": 1,
+    "is_sample": true
+  },
+  "pages": [
+    {
+      "page_no": 1,
+      "image_url": "/api/v1/documents/doc_b077/pages/1/image",
+      "width": 900,
+      "height": 1500
+    }
+  ],
+  "fields": [
+    {
+      "key": "vendor",
+      "label": "Vendor",
+      "group": "parties",
+      "value_raw": "Madras Cafe",
+      "value_norm": null,
+      "status": "verified",
+      "heuristic_confidence": 0.97,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.358,
+          0.0705,
+          0.642,
+          0.1005
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "Madras Cafe",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_b077:vendor"
+    },
+    {
+      "key": "invoice_number",
+      "label": "Invoice number",
+      "group": "document",
+      "value_raw": "R-0077",
+      "value_norm": null,
+      "status": "verified",
+      "heuristic_confidence": 0.97,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.1261,
+          0.1769,
+          0.2446,
+          0.1985
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "R-0077",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_b077:invoice_number"
+    },
+    {
+      "key": "invoice_date",
+      "label": "Date",
+      "group": "document",
+      "value_raw": "10/03/2026",
+      "value_norm": {
+        "iso": "2026-03-10"
+      },
+      "status": "verified",
+      "heuristic_confidence": 0.97,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.6594,
+          0.1769,
+          0.8472,
+          0.1985
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "10/03/2026",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_b077:invoice_date"
+    },
+    {
+      "key": "currency",
+      "label": "Currency",
+      "group": "document",
+      "value_raw": "INR",
+      "value_norm": null,
+      "status": "verified",
+      "heuristic_confidence": 0.99,
+      "source": null,
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "INR",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_b077:currency"
+    },
+    {
+      "key": "subtotal",
+      "label": "Subtotal",
+      "group": "totals",
+      "value_raw": "355.00",
+      "value_norm": {
+        "amount": "355.00",
+        "currency": "INR"
+      },
+      "status": "verified",
+      "heuristic_confidence": 0.97,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.758,
+          0.4009,
+          0.8856,
+          0.4243
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "355.00",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_b077:subtotal"
+    },
+    {
+      "key": "tax",
+      "label": "Tax",
+      "group": "totals",
+      "value_raw": "18.40",
+      "value_norm": {
+        "amount": "18.40",
+        "currency": "INR"
+      },
+      "status": "needs_review",
+      "heuristic_confidence": 0.55,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.7767,
+          0.4409,
+          0.8856,
+          0.4643
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "arithmetic",
+          "status": "fail",
+          "detail": "subtotal 355.00 + tax 18.40 = 373.40 does not match the printed total under the second reading"
+        },
+        {
+          "name": "crossengine",
+          "status": "fail",
+          "detail": "engine A reads 18.40, engine B reads 13.40"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "18.40",
+          "origin": "initial_extraction",
+          "accepted": null,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        },
+        {
+          "value_raw": "13.40",
+          "origin": "att_01",
+          "accepted": null,
+          "superseded_by_attempt": null,
+          "rejected_reason": "crossengine fail"
+        }
+      ],
+      "attempt_ids": [
+        "att_01"
+      ],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_b077:tax"
+    },
+    {
+      "key": "total",
+      "label": "Total amount",
+      "group": "totals",
+      "value_raw": "373.40",
+      "value_norm": {
+        "amount": "373.40",
+        "currency": "INR"
+      },
+      "status": "verified",
+      "heuristic_confidence": 0.97,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.7494,
+          0.4797,
+          0.8861,
+          0.5047
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "373.40",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_b077:total"
+    }
+  ],
+  "line_items": [
+    {
+      "row": 1,
+      "cells": {
+        "description": {
+          "key": "description",
+          "label": "Description",
+          "group": "line_items",
+          "value_raw": "Filter coffee",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.1261,
+              0.2502,
+              0.3659,
+              0.2719
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "grounding",
+              "status": "pass",
+              "detail": null
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "Filter coffee",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_b077:item1:description"
+        },
+        "qty": {
+          "key": "qty",
+          "label": "Qty",
+          "group": "line_items",
+          "value_raw": "2",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.5977,
+              0.2502,
+              0.6294,
+              0.2719
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "grounding",
+              "status": "pass",
+              "detail": null
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "2",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_b077:item1:qty"
+        },
+        "amount": {
+          "key": "amount",
+          "label": "Amount",
+          "group": "line_items",
+          "value_raw": "120.00",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.7666,
+              0.2502,
+              0.885,
+              0.2719
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "arithmetic",
+              "status": "pass",
+              "detail": "qty × unit price = amount"
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "120.00",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_b077:item1:amount"
+        }
+      }
+    },
+    {
+      "row": 2,
+      "cells": {
+        "description": {
+          "key": "description",
+          "label": "Description",
+          "group": "line_items",
+          "value_raw": "Masala dosa",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.1261,
+              0.2875,
+              0.3312,
+              0.3092
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "grounding",
+              "status": "pass",
+              "detail": null
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "Masala dosa",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_b077:item2:description"
+        },
+        "qty": {
+          "key": "qty",
+          "label": "Qty",
+          "group": "line_items",
+          "value_raw": "2",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.5977,
+              0.2875,
+              0.6294,
+              0.3092
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "grounding",
+              "status": "pass",
+              "detail": null
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "2",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_b077:item2:qty"
+        },
+        "amount": {
+          "key": "amount",
+          "label": "Amount",
+          "group": "line_items",
+          "value_raw": "190.00",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.7666,
+              0.2875,
+              0.885,
+              0.3092
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "arithmetic",
+              "status": "pass",
+              "detail": "qty × unit price = amount"
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "190.00",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_b077:item2:amount"
+        }
+      }
+    },
+    {
+      "row": 3,
+      "cells": {
+        "description": {
+          "key": "description",
+          "label": "Description",
+          "group": "line_items",
+          "value_raw": "Vada",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.1261,
+              0.3249,
+              0.2099,
+              0.3465
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "grounding",
+              "status": "pass",
+              "detail": null
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "Vada",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_b077:item3:description"
+        },
+        "qty": {
+          "key": "qty",
+          "label": "Qty",
+          "group": "line_items",
+          "value_raw": "1",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.5977,
+              0.3249,
+              0.6294,
+              0.3465
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "grounding",
+              "status": "pass",
+              "detail": null
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "1",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_b077:item3:qty"
+        },
+        "amount": {
+          "key": "amount",
+          "label": "Amount",
+          "group": "line_items",
+          "value_raw": "45.00",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.7839,
+              0.3249,
+              0.885,
+              0.3465
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "arithmetic",
+              "status": "pass",
+              "detail": "qty × unit price = amount"
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "45.00",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_b077:item3:amount"
+        }
+      }
+    }
+  ]
+}

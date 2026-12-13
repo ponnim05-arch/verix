@@ -1,15 +1,14 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { App } from "./app/App";
+import { IS_MOCK } from "./lib/mode";
 import "./styles/base.css";
 
-const queryClient = new QueryClient();
-
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
-  </React.StrictMode>,
-);
+async function boot() {
+  if (IS_MOCK) {
+    const { worker } = await import("./mocks/browser");
+    await worker.start({ onUnhandledFrame: "bypass" });
+  }
+  ReactDOM.createRoot(document.getElementById("root")!).render(<React.StrictMode><App /></React.StrictMode>);
+}
+void boot();

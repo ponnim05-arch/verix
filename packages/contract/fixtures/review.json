@@ -1,0 +1,113 @@
+[
+  {
+    "id": "rev_doc_b077_tax",
+    "document_id": "doc_b077",
+    "filename": "receipt_77.png",
+    "field_key": "tax",
+    "field_label": "Tax",
+    "reason": "Readings disagree after 1 attempt",
+    "status": "pending",
+    "risk": 0.45,
+    "page_no": 1,
+    "bbox": [
+      0.7767,
+      0.4409,
+      0.8856,
+      0.4643
+    ],
+    "image_url": "/api/v1/documents/doc_b077/pages/1/image",
+    "page_width": 900,
+    "page_height": 1500,
+    "candidates": [
+      {
+        "value_raw": "18.40",
+        "origin": "initial_extraction",
+        "accepted": null,
+        "superseded_by_attempt": null,
+        "rejected_reason": null
+      },
+      {
+        "value_raw": "13.40",
+        "origin": "att_01",
+        "accepted": null,
+        "superseded_by_attempt": null,
+        "rejected_reason": "crossengine fail"
+      }
+    ],
+    "failed_attempts": 1
+  },
+  {
+    "id": "rev_doc_d310_invoice_date",
+    "document_id": "doc_d310",
+    "filename": "receipt_41.jpg",
+    "field_key": "invoice_date",
+    "field_label": "Date",
+    "reason": "Readings disagree after 1 attempt",
+    "status": "pending",
+    "risk": 0.42,
+    "page_no": 1,
+    "bbox": [
+      0.6594,
+      0.1769,
+      0.8472,
+      0.1985
+    ],
+    "image_url": "/api/v1/documents/doc_d310/pages/1/image",
+    "page_width": 900,
+    "page_height": 1500,
+    "candidates": [
+      {
+        "value_raw": "12/03/2026",
+        "origin": "initial_extraction",
+        "accepted": null,
+        "superseded_by_attempt": null,
+        "rejected_reason": null
+      },
+      {
+        "value_raw": "12/08/2026",
+        "origin": "att_01",
+        "accepted": null,
+        "superseded_by_attempt": null,
+        "rejected_reason": "crossengine fail"
+      }
+    ],
+    "failed_attempts": 1
+  },
+  {
+    "id": "rev_doc_8f21_tax",
+    "document_id": "doc_8f21",
+    "filename": "invoice_apex_0412.jpg",
+    "field_key": "tax",
+    "field_label": "Tax",
+    "reason": "Readings disagree after 1 attempt",
+    "status": "pending",
+    "risk": 0.38,
+    "page_no": 1,
+    "bbox": [
+      0.8269,
+      0.6198,
+      0.9202,
+      0.6369
+    ],
+    "image_url": "/api/v1/documents/doc_8f21/pages/1/image",
+    "page_width": 1654,
+    "page_height": 2339,
+    "candidates": [
+      {
+        "value_raw": "3,813.56",
+        "origin": "initial_extraction",
+        "accepted": null,
+        "superseded_by_attempt": null,
+        "rejected_reason": null
+      },
+      {
+        "value_raw": "3,313.56",
+        "origin": "att_02",
+        "accepted": null,
+        "superseded_by_attempt": null,
+        "rejected_reason": "crossengine fail"
+      }
+    ],
+    "failed_attempts": 1
+  }
+]

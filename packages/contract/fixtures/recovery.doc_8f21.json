@@ -1,0 +1,124 @@
+{
+  "document_id": "doc_8f21",
+  "attempts": [
+    {
+      "id": "att_01",
+      "field_key": "total",
+      "failure": {
+        "category": "F1",
+        "signals": {
+          "blur_score": 38.2,
+          "ocr_conf": 0.58,
+          "crossengine_agreement": 0.0
+        },
+        "detector": "rules"
+      },
+      "action": "R1_preprocess_reocr",
+      "params": {
+        "deskew": true,
+        "clahe": true,
+        "upscale": 2
+      },
+      "policy": "rules",
+      "before": {
+        "value_raw": "2,500.00",
+        "validators": [
+          {
+            "name": "arithmetic",
+            "status": "fail",
+            "detail": "items and tax add up to 25,000.00"
+          }
+        ]
+      },
+      "after": {
+        "value_raw": "25,000.00",
+        "validators": [
+          {
+            "name": "arithmetic",
+            "status": "pass",
+            "detail": null
+          },
+          {
+            "name": "grounding",
+            "status": "pass",
+            "detail": null
+          },
+          {
+            "name": "crossengine",
+            "status": "pass",
+            "detail": null
+          }
+        ]
+      },
+      "outcome": "succeeded",
+      "cost_usd": 0.0,
+      "latency_ms": 2910,
+      "started_at": "2026-12-13T08:12:06Z",
+      "ended_at": "2026-12-13T08:12:09Z"
+    },
+    {
+      "id": "att_02",
+      "field_key": "tax",
+      "failure": {
+        "category": "F1",
+        "signals": {
+          "blur_score": 38.2,
+          "ocr_conf": 0.62,
+          "crossengine_agreement": 0.0
+        },
+        "detector": "rules"
+      },
+      "action": "R3_vlm_region_reinspect",
+      "params": {
+        "crop_margin": 0.02
+      },
+      "policy": "rules",
+      "before": {
+        "value_raw": "3,813.56",
+        "validators": [
+          {
+            "name": "crossengine",
+            "status": "fail",
+            "detail": null
+          }
+        ]
+      },
+      "after": {
+        "value_raw": "3,313.56",
+        "validators": [
+          {
+            "name": "crossengine",
+            "status": "fail",
+            "detail": null
+          },
+          {
+            "name": "arithmetic",
+            "status": "fail",
+            "detail": null
+          }
+        ]
+      },
+      "outcome": "failed",
+      "cost_usd": 0.004,
+      "latency_ms": 2210,
+      "started_at": "2026-12-13T08:12:09Z",
+      "ended_at": "2026-12-13T08:12:09Z"
+    }
+  ],
+  "unresolved": [
+    {
+      "field_key": "customer_gstin",
+      "reason": "No supportable value found in the document",
+      "candidates": []
+    },
+    {
+      "field_key": "tax",
+      "reason": "Retry budget exhausted; readings disagree (3,813.56 vs 3,313.56)",
+      "candidates": [
+        "3,813.56",
+        "3,313.56"
+      ]
+    }
+  ],
+  "errors_detected": 2
+}

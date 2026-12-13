@@ -1,0 +1,56 @@
+{
+  "document_id": "doc_b077",
+  "attempts": [
+    {
+      "id": "att_01",
+      "field_key": "tax",
+      "failure": {
+        "category": "F1",
+        "signals": {
+          "blur_score": 61.0,
+          "ocr_conf": 0.55
+        },
+        "detector": "rules"
+      },
+      "action": "R3_vlm_region_reinspect",
+      "params": {},
+      "policy": "rules",
+      "before": {
+        "value_raw": "18.40",
+        "validators": [
+          {
+            "name": "crossengine",
+            "status": "fail",
+            "detail": null
+          }
+        ]
+      },
+      "after": {
+        "value_raw": "13.40",
+        "validators": [
+          {
+            "name": "crossengine",
+            "status": "fail",
+            "detail": null
+          }
+        ]
+      },
+      "outcome": "failed",
+      "cost_usd": 0.004,
+      "latency_ms": 2050,
+      "started_at": "2026-12-13T08:12:06Z",
+      "ended_at": "2026-12-13T08:12:08Z"
+    }
+  ],
+  "unresolved": [
+    {
+      "field_key": "tax",
+      "reason": "Budget exhausted; readings disagree (18.40 vs 13.40)",
+      "candidates": [
+        "18.40",
+        "13.40"
+      ]
+    }
+  ],
+  "errors_detected": 1
+}

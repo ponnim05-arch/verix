@@ -1,0 +1,665 @@
+{
+  "document": {
+    "id": "doc_d310",
+    "filename": "receipt_41.jpg",
+    "category": "receipt",
+    "category_source": "auto",
+    "status": "partially_verified",
+    "page_count": 1,
+    "uploaded_at": "2026-12-13T08:12:00Z",
+    "counts": {
+      "fields": 13,
+      "verified": 12,
+      "recovered": 0,
+      "needs_review": 1,
+      "unresolved": 0
+    },
+    "attempts_total": 1,
+    "is_sample": true
+  },
+  "pages": [
+    {
+      "page_no": 1,
+      "image_url": "/api/v1/documents/doc_d310/pages/1/image",
+      "width": 900,
+      "height": 1500
+    }
+  ],
+  "fields": [
+    {
+      "key": "vendor",
+      "label": "Vendor",
+      "group": "parties",
+      "value_raw": "Green Grocer",
+      "value_norm": null,
+      "status": "verified",
+      "heuristic_confidence": 0.97,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.346,
+          0.0705,
+          0.654,
+          0.1005
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "Green Grocer",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_d310:vendor"
+    },
+    {
+      "key": "invoice_number",
+      "label": "Invoice number",
+      "group": "document",
+      "value_raw": "R-0041",
+      "value_norm": null,
+      "status": "verified",
+      "heuristic_confidence": 0.97,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.1261,
+          0.1769,
+          0.2446,
+          0.1985
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "R-0041",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_d310:invoice_number"
+    },
+    {
+      "key": "invoice_date",
+      "label": "Date",
+      "group": "document",
+      "value_raw": "12/03/2026",
+      "value_norm": null,
+      "status": "needs_review",
+      "heuristic_confidence": 0.58,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.6594,
+          0.1769,
+          0.8472,
+          0.1985
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": null
+        },
+        {
+          "name": "crossengine",
+          "status": "fail",
+          "detail": "engine A reads 12/03/2026, engine B reads 12/08/2026"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "12/03/2026",
+          "origin": "initial_extraction",
+          "accepted": null,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        },
+        {
+          "value_raw": "12/08/2026",
+          "origin": "att_01",
+          "accepted": null,
+          "superseded_by_attempt": null,
+          "rejected_reason": "crossengine fail"
+        }
+      ],
+      "attempt_ids": [
+        "att_01"
+      ],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_d310:invoice_date"
+    },
+    {
+      "key": "currency",
+      "label": "Currency",
+      "group": "document",
+      "value_raw": "INR",
+      "value_norm": null,
+      "status": "verified",
+      "heuristic_confidence": 0.99,
+      "source": null,
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "INR",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_d310:currency"
+    },
+    {
+      "key": "subtotal",
+      "label": "Subtotal",
+      "group": "totals",
+      "value_raw": "850.00",
+      "value_norm": {
+        "amount": "850.00",
+        "currency": "INR"
+      },
+      "status": "verified",
+      "heuristic_confidence": 0.97,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.758,
+          0.3636,
+          0.8856,
+          0.3869
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "850.00",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_d310:subtotal"
+    },
+    {
+      "key": "tax",
+      "label": "Tax",
+      "group": "totals",
+      "value_raw": "42.50",
+      "value_norm": {
+        "amount": "42.50",
+        "currency": "INR"
+      },
+      "status": "verified",
+      "heuristic_confidence": 0.97,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.7767,
+          0.4036,
+          0.8856,
+          0.4269
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "42.50",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_d310:tax"
+    },
+    {
+      "key": "total",
+      "label": "Total amount",
+      "group": "totals",
+      "value_raw": "892.50",
+      "value_norm": {
+        "amount": "892.50",
+        "currency": "INR"
+      },
+      "status": "verified",
+      "heuristic_confidence": 0.97,
+      "source": {
+        "page_no": 1,
+        "bbox": [
+          0.7494,
+          0.4423,
+          0.8861,
+          0.4673
+        ],
+        "method": "tesseract+extract_v1",
+        "tool_version": "tesseract 5.3.0"
+      },
+      "validators": [
+        {
+          "name": "schema",
+          "status": "pass",
+          "detail": "valid and in range"
+        },
+        {
+          "name": "grounding",
+          "status": "pass",
+          "detail": "match ratio 0.98 in cited region"
+        },
+        {
+          "name": "crossengine",
+          "status": "pass",
+          "detail": "tesseract and pdf text agree"
+        }
+      ],
+      "candidates": [
+        {
+          "value_raw": "892.50",
+          "origin": "initial_extraction",
+          "accepted": true,
+          "superseded_by_attempt": null,
+          "rejected_reason": null
+        }
+      ],
+      "attempt_ids": [],
+      "unresolved_reason": null,
+      "review": null,
+      "id": "doc_d310:total"
+    }
+  ],
+  "line_items": [
+    {
+      "row": 1,
+      "cells": {
+        "description": {
+          "key": "description",
+          "label": "Description",
+          "group": "line_items",
+          "value_raw": "Basmati rice 5 kg",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.1261,
+              0.2502,
+              0.4352,
+              0.2719
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "grounding",
+              "status": "pass",
+              "detail": null
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "Basmati rice 5 kg",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_d310:item1:description"
+        },
+        "qty": {
+          "key": "qty",
+          "label": "Qty",
+          "group": "line_items",
+          "value_raw": "1",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.5977,
+              0.2502,
+              0.6294,
+              0.2719
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "grounding",
+              "status": "pass",
+              "detail": null
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "1",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_d310:item1:qty"
+        },
+        "amount": {
+          "key": "amount",
+          "label": "Amount",
+          "group": "line_items",
+          "value_raw": "520.00",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.7666,
+              0.2502,
+              0.885,
+              0.2719
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "arithmetic",
+              "status": "pass",
+              "detail": "qty × unit price = amount"
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "520.00",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_d310:item1:amount"
+        }
+      }
+    },
+    {
+      "row": 2,
+      "cells": {
+        "description": {
+          "key": "description",
+          "label": "Description",
+          "group": "line_items",
+          "value_raw": "Toor dal 1 kg",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.1261,
+              0.2875,
+              0.3659,
+              0.3092
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "grounding",
+              "status": "pass",
+              "detail": null
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "Toor dal 1 kg",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_d310:item2:description"
+        },
+        "qty": {
+          "key": "qty",
+          "label": "Qty",
+          "group": "line_items",
+          "value_raw": "2",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.5977,
+              0.2875,
+              0.6294,
+              0.3092
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "grounding",
+              "status": "pass",
+              "detail": null
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "2",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_d310:item2:qty"
+        },
+        "amount": {
+          "key": "amount",
+          "label": "Amount",
+          "group": "line_items",
+          "value_raw": "330.00",
+          "value_norm": null,
+          "status": "verified",
+          "heuristic_confidence": 0.95,
+          "source": {
+            "page_no": 1,
+            "bbox": [
+              0.7666,
+              0.2875,
+              0.885,
+              0.3092
+            ],
+            "method": "tesseract+extract_v1",
+            "tool_version": "tesseract 5.3.0"
+          },
+          "validators": [
+            {
+              "name": "schema",
+              "status": "pass",
+              "detail": null
+            },
+            {
+              "name": "arithmetic",
+              "status": "pass",
+              "detail": "qty × unit price = amount"
+            }
+          ],
+          "candidates": [
+            {
+              "value_raw": "330.00",
+              "origin": "initial_extraction",
+              "accepted": true,
+              "superseded_by_attempt": null,
+              "rejected_reason": null
+            }
+          ],
+          "attempt_ids": [],
+          "unresolved_reason": null,
+          "review": null,
+          "id": "doc_d310:item2:amount"
+        }
+      }
+    }
+  ]
+}

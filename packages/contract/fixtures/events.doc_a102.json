@@ -1,0 +1,316 @@
+[
+  {
+    "ts": "2026-12-13T08:12:00.000Z",
+    "document_id": "doc_a102",
+    "type": "job_started",
+    "stage": null,
+    "state": null,
+    "detail": "Job started",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:00.100Z",
+    "document_id": "doc_a102",
+    "type": "stage_changed",
+    "stage": "uploaded",
+    "state": "done",
+    "detail": "Document uploaded",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:00.400Z",
+    "document_id": "doc_a102",
+    "type": "stage_changed",
+    "stage": "classification",
+    "state": "active",
+    "detail": "Reading layout and keywords",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:01.300Z",
+    "document_id": "doc_a102",
+    "type": "stage_changed",
+    "stage": "classification",
+    "state": "done",
+    "detail": "Invoice",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:01.500Z",
+    "document_id": "doc_a102",
+    "type": "stage_changed",
+    "stage": "ocr",
+    "state": "active",
+    "detail": "Recognising text",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:03.100Z",
+    "document_id": "doc_a102",
+    "type": "stage_changed",
+    "stage": "ocr",
+    "state": "done",
+    "detail": "Text recognised",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:03.300Z",
+    "document_id": "doc_a102",
+    "type": "stage_changed",
+    "stage": "extraction",
+    "state": "active",
+    "detail": "Extracting fields",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:03.560Z",
+    "document_id": "doc_a102",
+    "type": "field_extracted",
+    "stage": "extraction",
+    "state": "active",
+    "detail": "Vendor",
+    "data": {
+      "key": "vendor",
+      "page_no": 1,
+      "bbox": [
+        0.0638,
+        0.0577,
+        0.4032,
+        0.0887
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:03.820Z",
+    "document_id": "doc_a102",
+    "type": "field_extracted",
+    "stage": "extraction",
+    "state": "active",
+    "detail": "Invoice number",
+    "data": {
+      "key": "invoice_number",
+      "page_no": 1,
+      "bbox": [
+        0.0668,
+        0.1906,
+        0.1748,
+        0.2109
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:04.080Z",
+    "document_id": "doc_a102",
+    "type": "field_extracted",
+    "stage": "extraction",
+    "state": "active",
+    "detail": "Date",
+    "data": {
+      "key": "invoice_date",
+      "page_no": 1,
+      "bbox": [
+        0.3691,
+        0.1906,
+        0.5047,
+        0.2109
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:04.340Z",
+    "document_id": "doc_a102",
+    "type": "field_extracted",
+    "stage": "extraction",
+    "state": "active",
+    "detail": "Currency",
+    "data": {
+      "key": "currency",
+      "page_no": 1,
+      "bbox": [
+        0.5989,
+        0.1906,
+        0.6476,
+        0.2109
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:04.600Z",
+    "document_id": "doc_a102",
+    "type": "field_extracted",
+    "stage": "extraction",
+    "state": "active",
+    "detail": "Customer name",
+    "data": {
+      "key": "customer_name",
+      "page_no": 1,
+      "bbox": [
+        0.0668,
+        0.2804,
+        0.314,
+        0.3007
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:04.860Z",
+    "document_id": "doc_a102",
+    "type": "field_extracted",
+    "stage": "extraction",
+    "state": "active",
+    "detail": "Customer GSTIN",
+    "data": {
+      "key": "customer_gstin",
+      "page_no": 1,
+      "bbox": [
+        0.5995,
+        0.282,
+        0.7947,
+        0.3002
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:05.120Z",
+    "document_id": "doc_a102",
+    "type": "field_extracted",
+    "stage": "extraction",
+    "state": "active",
+    "detail": "Subtotal",
+    "data": {
+      "key": "subtotal",
+      "page_no": 1,
+      "bbox": [
+        0.8269,
+        0.5556,
+        0.9202,
+        0.5727
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:05.380Z",
+    "document_id": "doc_a102",
+    "type": "field_extracted",
+    "stage": "extraction",
+    "state": "active",
+    "detail": "Tax",
+    "data": {
+      "key": "tax",
+      "page_no": 1,
+      "bbox": [
+        0.8269,
+        0.5855,
+        0.9202,
+        0.6027
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:05.640Z",
+    "document_id": "doc_a102",
+    "type": "field_extracted",
+    "stage": "extraction",
+    "state": "active",
+    "detail": "Discount",
+    "data": {
+      "key": "discount",
+      "page_no": 1,
+      "bbox": [
+        0.8687,
+        0.6155,
+        0.9202,
+        0.6326
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:05.900Z",
+    "document_id": "doc_a102",
+    "type": "field_extracted",
+    "stage": "extraction",
+    "state": "active",
+    "detail": "Total amount",
+    "data": {
+      "key": "total",
+      "page_no": 1,
+      "bbox": [
+        0.7924,
+        0.6438,
+        0.9208,
+        0.663
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-13T08:12:06.100Z",
+    "document_id": "doc_a102",
+    "type": "stage_changed",
+    "stage": "extraction",
+    "state": "done",
+    "detail": "10 fields",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:06.300Z",
+    "document_id": "doc_a102",
+    "type": "stage_changed",
+    "stage": "error_detection",
+    "state": "active",
+    "detail": "Checking arithmetic and source grounding",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:06.500Z",
+    "document_id": "doc_a102",
+    "type": "stage_changed",
+    "stage": "error_detection",
+    "state": "done",
+    "detail": "No errors",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:06.600Z",
+    "document_id": "doc_a102",
+    "type": "stage_changed",
+    "stage": "recovery",
+    "state": "skipped",
+    "detail": "No recovery needed",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:06.800Z",
+    "document_id": "doc_a102",
+    "type": "stage_changed",
+    "stage": "source_verification",
+    "state": "active",
+    "detail": "Confirming values against the source",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:07.300Z",
+    "document_id": "doc_a102",
+    "type": "stage_changed",
+    "stage": "source_verification",
+    "state": "done",
+    "detail": "Source verified",
+    "data": null
+  },
+  {
+    "ts": "2026-12-13T08:12:07.500Z",
+    "document_id": "doc_a102",
+    "type": "job_finished",
+    "stage": null,
+    "state": null,
+    "detail": "Processing finished. 22 verified, 0 recovered, 0 needs review.",
+    "data": {
+      "counts": {
+        "fields": 22,
+        "verified": 22,
+        "recovered": 0,
+        "needs_review": 0,
+        "unresolved": 0
+      }
+    }
+  }
+]
