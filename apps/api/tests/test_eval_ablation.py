@@ -49,3 +49,11 @@ def test_unknown_system_is_refused() -> None:
 def test_paired_differences_include_the_h2_and_coverage_metrics() -> None:
     from eval.metrics.analysis import DIFFERENCE_METRICS
     assert {"resolved_per_recovery_s", "recovery_success_rate", "recovery_s_per_doc", "coverage", "silent_failure_rate", "field_f1"} <= set(DIFFERENCE_METRICS)
+
+
+def test_verdict_rules_follow_the_pre_registered_wording() -> None:
+    from eval.reports.results_md import shown_higher, shown_lower
+    assert shown_lower({"estimate": -0.02, "lo": -0.03, "hi": -0.01})
+    assert not shown_lower({"estimate": -0.01, "lo": -0.03, "hi": 0.0})  # an interval touching zero is not shown
+    assert shown_higher({"estimate": 0.02, "lo": 0.01, "hi": 0.03})
+    assert not shown_higher({"estimate": None, "lo": None, "hi": None})

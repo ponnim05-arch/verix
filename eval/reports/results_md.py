@@ -82,7 +82,8 @@ def verdicts(r: Run) -> dict[str, tuple[str, str]]:
         beats = shown_higher(f1) or shown_lower(sf)
         not_worse_pt = (f1["estimate"] or 0) >= 0 or (sf["estimate"] or 0) <= 0
         verdict = "not supported" if loss else ("supported" if not_worse_pt else "not supported")
-        word = "a loss is shown" if loss else ("D beats C" if beats else "no loss is shown")
+        shown = [n for n, hit in (("field F1", shown_lower(f1)), ("silent failure rate", shown_higher(sf))) if hit]
+        word = f"a loss is shown on {' and '.join(shown)}" if loss else ("D beats C" if beats else "no loss is shown")
         lat = r.diff("all", "C", "D", "latency_per_doc_s")
         out["H4"] = (verdict, f"D minus C, all test documents: field F1 {cell('field_f1', f1)}; silent failure rate {cell('silent_failure_rate', sf)} ({word}). "
                               f"Latency per document {cell('latency_per_doc_s', lat)} (reported, does not decide H4).")
@@ -104,6 +105,33 @@ HEADLINE = ["silent_failure_rate", "silent_among_accepted", "field_f1", "total_e
             "recovery_success_rate", "verified_recovery_precision", "recovery_s_per_doc", "resolved_per_recovery_s", "latency_per_doc_s"]
 
 
+def reading(full: Run, ablation: Run | None) -> list[str]:
+    """Plain-language reading of the saved numbers. Every figure in it is looked up, not typed."""
+    c = lambda sub, sy, m: cell(m, full.metric(sub, sy, m))  # noqa: E731
+    d = lambda a, b, m, sub="all": cell(m, full.diff(sub, a, b, m))  # noqa: E731
+    out = ["### What the numbers say", "",
+           f"- **The gain is the gate holding values back, not recovery.** Silent failure rate falls from {c('all', 'A', 'silent_failure_rate')} (A) to {c('all', 'C', 'silent_failure_rate')} (C); on faulted pages "
+           f"{c('faulted', 'A', 'silent_failure_rate')} to {c('faulted', 'C', 'silent_failure_rate')}. On clean pages A and C are the same ({c('clean', 'A', 'silent_failure_rate')} against "
+           f"{c('clean', 'C', 'silent_failure_rate')}): the gate does not catch the clean-page leaks (the glyph-ambiguity cases in limitation 6). The price is coverage: C stands behind "
+           f"{c('all', 'C', 'coverage')} of outputs ({c('faulted', 'C', 'coverage')} on faulted pages) and holds back {c('all', 'C', 'false_alarm_final')} of correct values.",
+           f"- **Recovery rescues few fields.** C ran a retry for {full.count('all', 'C', 'attempted')} recoverable failures and resolved {full.count('all', 'C', 'attempted_success')} "
+           f"({c('all', 'C', 'recovery_success_rate')}). Field F1 rises by {d('A', 'C', 'field_f1')} over A. Most of what is wrong stays held for review rather than being fixed.",
+           f"- **H2 is won against a baseline that cannot win.** Blind retry resolved {full.count('all', 'B', 'attempted_success')} of {full.count('all', 'B', 'attempted')}: with deterministic OCR a retry re-reads the same pixels "
+           f"and returns the same value, so B is identical to A on every accuracy metric while spending {c('all', 'B', 'recovery_s_per_doc')} s per document in recovery. The H2 verdict is true, and it is also a weak test: "
+           "it would not separate targeted recovery from a smarter blind retry (for example one that varies the engine settings each time).",
+           f"- **D is faster and not better.** D ran {full.count('all', 'D', 'attempted')} retries against C's {full.count('all', 'C', 'attempted')} and spent {c('all', 'D', 'recovery_s_per_doc')} s per document in recovery "
+           f"against {c('all', 'C', 'recovery_s_per_doc')} s. Its field F1 is {d('C', 'D', 'field_f1')} against C, and silent failure rate {d('C', 'D', 'silent_failure_rate')}. "
+           "C stays the product; D is an option when time matters more than the last few correct fields."]
+    if ablation is not None:
+        a = lambda x, y, m: cell(m, ablation.diff("all", x, y, m))  # noqa: E731
+        out += [f"- **Targeting beats chance, a little.** Against a random valid action, C's recovery success rate differs by {a('C_random', 'C', 'recovery_success_rate')} and its time in "
+                f"recovery per document differs by {a('C_random', 'C', 'recovery_s_per_doc')} s (C minus C-random). Silent failure rate is the same, because the gate decides every value whichever action produced it.",
+                f"- **The learned policy, not the learned diagnosis, costs the small F1 loss.** Learned diagnosis with the rule policy (D-diag) against C: field F1 {a('C', 'D_diag', 'field_f1')}. "
+                f"Rules diagnosis with the learned policy (D-pol) against C: field F1 {a('C', 'D_pol', 'field_f1')}. The bandit declines retries that the rules would have made, which saves time and "
+                "loses a few correct values."]
+    return out + [""]
+
+
 def build(full: Run, repeat: Run | None, ablation: Run | None) -> str:
     L: list[str] = []
     man = full.man
@@ -116,12 +144,16 @@ def build(full: Run, repeat: Run | None, ablation: Run | None) -> str:
           f"documents ({man['stats']['bootstrap_resamples']:,} resamples, seed {man['seeds']['bootstrap']}). Differences are second system minus first, on the same documents.", "",
           "## 1. Hypotheses", "", "Decision rules were written and committed before the test split was run (`docs/ASSUMPTIONS.md` A14).", ""]
     L += table([[h, {"H1": "MUST", "H2": "MUST", "H3": "SHOULD", "H4": "COULD"}[h], f"**{v[h][0]}**", v[h][1]] for h in ("H1", "H2", "H3", "H4")], ["Hypothesis", "Priority", "Verdict", "Evidence"])
+    L += ["", "H2 counts (deterministic; the per-second metrics divide these by wall-clock recovery time, which varies a little between runs):", ""]
+    L += table([[NAMES[x], str(full.count("all", x, "attempted")), str(full.count("all", x, "attempted_success")), f"{full.count('all', x, 'recovery_s'):.0f}"]
+                for x in ("B", "C", "D") if x in full.m["systems"]], ["System", "Recoverable failures a retry ran for", "Resolved", "Seconds in recovery"])
     L += ["", "- **H1** VERIX lowers the silent failure rate against a baseline and a blind-retry agent.",
           "- **H2** Targeted recovery resolves more failures per unit cost than blind retry.",
           "- **H3** Independent verifiers give fewer false \"verified\" outcomes than an LLM-judge-only verifier.",
           "- **H4** A learned diagnosis and policy matches or beats the rules on held-out documents.", ""]
 
     systems = full.m["systems"]
+    L += reading(full, ablation)
     L += ["## 2. Main results (test split)", "", f"Source: `eval/results/{full.name}` (`metrics.json`, subsets `all`, `clean`, `faulted`).", ""]
     for sub, title in (("all", "All documents"), ("faulted", "Faulted documents"), ("clean", "Clean documents")):
         L += [f"### {title} ({full.m['subsets'][sub]['n_cases']})", ""] + metric_table(full, sub, systems, HEADLINE) + [""]
@@ -187,16 +219,25 @@ def build(full: Run, repeat: Run | None, ablation: Run | None) -> str:
     if repeat is not None:
         same = repeat.man["outcome_sha256"] == full.man["outcome_sha256"]
         rows.append(["Rerun from scratch", f"`{repeat.name}`", f"`{repeat.man['outcome_sha256'][:16]}`", f"`{repeat.man['git']['commit'][:10]}`", str(repeat.man["git"]["dirty"])])
-        same_metrics = all(full.m["subsets"][s]["systems"][x][m]["estimate"] == repeat.m["subsets"][s]["systems"][x][m]["estimate"]
-                           for s in ("all", "clean", "faulted") for x in systems for m in ("silent_failure_rate", "field_f1", "coverage", "recovery_success_rate"))
+        cells = [(sn, x, k) for sn, sub in full.m["subsets"].items() for x, d in sub["systems"].items() for k, v in d.items()
+                 if k != "counts" and v != repeat.m["subsets"][sn]["systems"][x][k]]
+        differing = sorted({k for _, _, k in cells})
+        counts_same = all(d["counts"][k] == repeat.m["subsets"][sn]["systems"][x]["counts"][k] for sn, sub in full.m["subsets"].items() for x, d in sub["systems"].items()
+                          for k in d["counts"] if k not in ("latency_s", "recovery_s"))
+        h2_again = verdicts(repeat)["H2"][0]
     if ablation is not None:
         rows.append(["Ablation run", f"`{ablation.name}`", f"`{ablation.man['outcome_sha256'][:16]}`", f"`{ablation.man['git']['commit'][:10]}`", str(ablation.man["git"]["dirty"])])
     L += table(rows, ["Run", "Directory", "Outcome hash", "Code commit", "Dirty tree"]) + [""]
     if repeat is not None:
         L += [f"The outcome hash covers every returned and accepted value of every field for every system; latency is excluded because it depends on the machine's load. "
-              f"The rerun from scratch **{'produced the same outcome hash' if same else 'DID NOT produce the same outcome hash'}**, and the headline estimates "
-              f"{'are identical' if same_metrics else 'DIFFER'}. Because outcomes are deterministic, a repeated run carries no new statistical information (`repetitions` is 1 in each manifest); the "
-              "uncertainty shown comes from resampling documents.", ""]
+              f"The rerun from scratch **{'produced the same outcome hash' if same else 'DID NOT produce the same outcome hash'}**, and every count behind every metric "
+              f"{'is identical' if counts_same else 'DIFFERS'} (all subsets, all systems), so every accuracy, silent-failure, coverage and recovery-success figure is identical. "
+              f"{len(cells)} metric cells differ between the two runs, all of them in {', '.join('`' + k + '`' for k in differing)}: these divide by wall-clock seconds, which vary with machine load "
+              f"(the H2 verdict is **{h2_again}** in the rerun as well). Tables in this file are from the first run. Because outcomes are deterministic, a repeated run carries no new "
+              "statistical information (`repetitions` is 1 in each manifest); the uncertainty shown comes from resampling documents.", ""]
+    L += [f"The first full run's manifest says `dirty: {full.man['git']['dirty']}`: it started on the frozen commit `{full.man['git']['commit'][:10]}`, and while it was running I edited documentation, "
+          "`eval/runners/figures.py` and the new `eval/reports/` files, none of which the harness imports. They were committed before the rerun, which is clean. "
+          "`git diff --name-only` between the two commits lists only those files and saved results.", ""]
     L += ["Release candidate: local git tag `rc1`. The tag could not be pushed from this environment, so the code is identified by the commit above. Configuration hash: "
           f"`{man['config']['sha256'][:16]}`; dataset hash: `{ds['dataset_hash'][:16]}`; learned models: " + ", ".join(f"{k} `{h[:12]}`" for k, h in (man.get('learned_models') or {}).items()) + ".", "",
           "To regenerate: `make eval-full`, `make eval-ablation`, `make figures`, then `python -m eval.reports.results_md --full <run> --repeat <run> --ablation <run>` from `apps/api` with `PYTHONPATH=../..`.", ""]

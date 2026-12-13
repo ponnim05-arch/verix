@@ -1,0 +1,155 @@
+{
+ "caveats": [
+  "Synthetic invoices rendered from a generator; faults cover category F1 only. Results do not describe real documents.",
+  "Latency is wall-clock time under parallel workers, so it is noisy and excluded from `outcome_sha256`."
+ ],
+ "config": {
+  "detector": {
+   "blur_threshold": 0.25,
+   "contrast_min": 15.0,
+   "disagreement_max": 0.3,
+   "garbage_char_ratio_max": 0.15,
+   "low_conf_fraction_max": 0.25,
+   "noise_max": 8.0,
+   "ocr_conf_min": 0.8,
+   "skew_deg_max": 1.0,
+   "text_height_min_px": 12.0
+  },
+  "healing": {
+   "actions": {
+    "R1": {
+     "clahe": true,
+     "deblur_nsr": 0.003,
+     "deblur_sigmas": [
+      2.0,
+      3.0,
+      4.0
+     ],
+     "deskew": true,
+     "upscale": 1.0
+    },
+    "R2": {
+     "evidence": {
+      "preprocess": "enhance",
+      "psm": 4
+     },
+     "verify": {
+      "preprocess": null,
+      "psm": 11
+     }
+    }
+   },
+   "blind_retry_n": 2,
+   "document_cost_cap_usd": 0.25,
+   "document_timeout_s": 120,
+   "max_retries_per_document": 6,
+   "max_retries_per_field": 2,
+   "system": "C",
+   "vlm_enabled": false
+  },
+  "path": "configs/default.yaml",
+  "sha256": "9c45ee88450bc6177be9a825773c205b8fd3bfd9cdb58a5629bbd7d0bbe40c78",
+  "validators": {
+   "amount_max": 100000000000,
+   "arithmetic_tolerance": 0.01,
+   "blocking_soft": [
+    "crossengine",
+    "gstin"
+   ],
+   "crossengine_margin": 0.03,
+   "crossengine_min_ratio": 1.0,
+   "date_max_future_days": 366,
+   "date_min_year": 1990,
+   "edge_margin": 0.002,
+   "grounding_margin": 0.01,
+   "grounding_min_ratio": 0.88,
+   "gst_rate_tolerance_pp": 0.2,
+   "gst_slabs_percent": [
+    0,
+    0.25,
+    3,
+    5,
+    12,
+    18,
+    28
+   ],
+   "legibility_min_conf": 0.75,
+   "optional": {
+    "gst_consistency": true,
+    "gstin": true
+   },
+   "require_independent_soft_pass": true
+  }
+ },
+ "dataset": {
+  "dataset_hash": "558eb51b27ce6e7e7df302137331721b78934adc6a7ae9f836de4e8e65ea8806",
+  "generator": "synth-invoice-1",
+  "n_cases": 328,
+  "n_clean": 160,
+  "n_faulted": 168,
+  "name": "synth-v1",
+  "split": "test",
+  "synthetic": true
+ },
+ "files": {
+  "cases.jsonl": "9b4ba397fb01c81d48a37184c11e3bda765aeeb413e054c38c4b9456e674e128",
+  "metrics.json": "ff3cdd21eed24ce3e9b18ad21aadf06e0ad83c747bbda4aae7c8bdf0f2c5775e",
+  "tables.md": "5eaaf9539c0e237142d8e0d86dc960e6632c5bdfcc64a5e191b3bfe08b05c59f"
+ },
+ "git": {
+  "branch": "claude/busy-ritchie-dekn71",
+  "commit": "05d30865cc4910077e9b6a43ac891b8ad85927ae",
+  "diff_sha256": null,
+  "dirty": false
+ },
+ "kind": "ablation",
+ "learned_models": {
+  "diagnosis": "9bbfaaefdf4a9b717cf183a93cb5b9ea84380e4893ae575120a517e282ae784e",
+  "policy": "c2fa079828351eb36835a1a8427ac2f656a1404fdf3e1018b10563913a8b5a14"
+ },
+ "models": {
+  "extractor": "rules (RuleExtractor)",
+  "note": "No language model is called in this run: extraction is rule-based and the vision action is off, so model cost is 0.",
+  "provider": {
+   "cache": true,
+   "model": "",
+   "name": "fake",
+   "seed": 7,
+   "temperature": 0.0
+  },
+  "vlm_enabled": false
+ },
+ "outcome_sha256": "3db9b23f99cc68ce4a88a4fd9f90e86b3f2a08ec5954d3824791626068f289fb",
+ "repetitions": 1,
+ "repetitions_note": "OCR, extraction and validation are deterministic and no model is called, so repeated runs add nothing. Repetitions are required once a non-deterministic provider is used.",
+ "run_id": "ablation-20261213T160442Z-3db9b23f",
+ "seeds": {
+  "bootstrap": 20260101,
+  "dataset": 20260101,
+  "fault_seeds": "per case, in cases.jsonl via the dataset manifest"
+ },
+ "started_at": "2026-12-13T16:04:42.619029+00:00",
+ "stats": {
+  "bootstrap_resamples": 10000,
+  "interval": "95% percentile, resampling documents",
+  "tests": "McNemar exact, Wilcoxon signed-rank, Holm per subset"
+ },
+ "systems": [
+  "C",
+  "D",
+  "C_random",
+  "D_diag",
+  "D_pol"
+ ],
+ "tools": {
+  "cpus": "4",
+  "numpy": "2.5.5",
+  "ocr_primary": "tesseract 5.3.4",
+  "ocr_secondary": "tesseract_alt 5.3.4",
+  "opencv": "5.1.0",
+  "pillow": "13.0.0",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+  "python": "3.13.18"
+ },
+ "wall_seconds": 3206.0
+}
