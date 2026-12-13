@@ -17,7 +17,7 @@ Stage = Literal[
     "source_verification", "report",
 ]
 StageState = Literal["pending", "active", "done", "skipped", "failed"]
-FailureCategory = Literal["F1", "F2", "F3", "F4", "F5", "F6"]
+FailureCategory = Literal["F1", "F2", "F3", "F4", "F5", "F6", "NONE"]  # NONE: not diagnosed (System B)
 AttemptOutcome = Literal["succeeded", "failed", "inconclusive"]
 ValidatorStatus = Literal["pass", "fail", "na"]
 DocCategory = Literal["invoice", "receipt", "other"]

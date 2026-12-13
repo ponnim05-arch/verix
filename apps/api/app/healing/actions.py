@@ -326,7 +326,27 @@ class R6GroundedRegenerate:
         return tuple(w for w in env.primary if w.bbox[3] >= y0 - band and w.bbox[1] <= y1 + band)
 
 
-ACTIONS: dict[str, Action] = {a.id: a for a in (R1PreprocessReocr(), R2AltOcrEngine(), R3VlmRegionReinspect(), R4AltPdfExtractor(), R5RenderAndOcr(), R6GroundedRegenerate())}
+# ---- R0 (System B only) ------------------------------------------------------------------------------------------------------
+class R0BlindRetry:
+    """The baseline: repeat the same step with the same settings. It reads the page again with the first-pass engine, with no
+    diagnosis and no change of parameters. Only System B uses it; the rule policy never picks it (TRD 8.3, 11.3)."""
+    id: str = "R0_blind_retry"
+    categories: tuple[str, ...] = ()
+
+    def available(self, env: ActionEnv) -> bool:
+        return True
+
+    def run(self, env: ActionEnv, targets: Sequence[Target]) -> ActionResult:
+        r = env.ocr.read(env.page_png)
+        verify = env.ocr_alt.read(env.page_png)
+        run_id = _record(env, "recovery", self.id, r, r.words, r.engine, r.version, {})
+        _record(env, "recovery_verify", self.id, verify, verify.words, verify.engine, verify.version, {"of_run": run_id})
+        return ActionResult(candidates_from_words(env, targets, r.words, run_id=run_id, method=f"{r.engine}+R0", tool_version=r.version),
+                            tuple(r.words), tuple(verify.words), {"same_settings": True})
+
+
+ACTIONS: dict[str, Action] = {a.id: a for a in (R0BlindRetry(), R1PreprocessReocr(), R2AltOcrEngine(), R3VlmRegionReinspect(), R4AltPdfExtractor(), R5RenderAndOcr(),
+                                                R6GroundedRegenerate())}
 
 
 def with_origin(c: NewCandidate, origin: str) -> NewCandidate:

@@ -318,3 +318,35 @@ def test_random_fault_sequences_keep_every_invariant_and_never_ship_a_wrong_valu
                             assert cand.value_raw is not None and cand.value_raw.split()[0] == printed[0], (f.key, cand.value_raw, printed)
 
     run()
+
+
+# ---- System B: blind retry (TRD 8.3) -----------------------------------------------------------------------------------------
+def _process_as(c: TestClient, system: str) -> str:
+    resp = c.post("/api/v1/documents", files=[("files", ("b.png", to_png(draw_invoice()), "image/png"))], data={"auto_process": "false"})
+    doc = str(resp.json()[0]["id"])
+    assert c.post(f"/api/v1/documents/{doc}/process", json={"system": system}).status_code == 202
+    return doc
+
+
+def test_system_b_repeats_the_same_step_without_diagnosis(make: Callable[..., tuple[Rig, TestClient]]) -> None:
+    r, c = make(primary=[BAD_TOTAL], alt=[BAD_TOTAL], factory_readings=[CLEAN])  # a different configuration would heal it; B never uses one
+    doc = _process_as(c, "B")
+    with r.factory() as s:
+        attempts = list(s.scalars(select(RecoveryAttempt)))
+        fails = list(s.scalars(select(Failure)))
+    assert attempts and {a.action for a in attempts} == {"R0_blind_retry"} and {a.policy for a in attempts} == {"blind_retry"}
+    assert {f.detector for f in fails} == {"off"} and {f.category for f in fails} == {"NONE"}  # nothing was diagnosed
+    assert not any(e.type == "failure_detected" for e in r.events(doc))
+    assert r.fields(doc)["total"].status == "needs_review"  # same settings, same misreading
+    per_field: dict[str, int] = {}
+    for a in attempts:
+        per_field[a.field_id] = per_field.get(a.field_id, 0) + 1
+    assert max(per_field.values()) <= HEAL["max_retries_per_field"]  # the same attempt budget as System C
+
+
+def test_system_b_is_gated_like_everything_else_when_a_retry_differs(make: Callable[..., tuple[Rig, TestClient]]) -> None:
+    r, c = make(primary=[BAD_TOTAL, CLEAN], alt=[CLEAN])  # a non-deterministic engine: the second reading is good
+    doc = _process_as(c, "B")
+    assert r.fields(doc)["total"].status == "recovered"  # became recovered only through the gate
+    with r.factory() as s:
+        assert check_invariants(s, doc) == []

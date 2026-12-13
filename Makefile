@@ -13,7 +13,7 @@ down:
 check: check-api check-web
 
 check-api:
-	$(PY) cd apps/api && ruff check . && mypy app && pytest -q
+	$(PY) cd apps/api && ruff check . ../../eval && PYTHONPATH=../.. mypy app ../../eval && pytest -q
 
 check-web:
 	cd apps/web && npm run typecheck && npm run lint && npm test
@@ -30,10 +30,10 @@ shots:
 	cd apps/web && npx playwright test tests/e2e/shots.spec.ts --trace off
 
 eval-pilot:
-	$(PY) cd apps/api && python -m eval.runners.pilot
+	$(PY) cd apps/api && PYTHONPATH=../.. python -m eval.runners.pilot
 
 eval-full:
-	$(PY) cd apps/api && python -m eval.runners.full
+	$(PY) cd apps/api && PYTHONPATH=../.. python -m eval.runners.full
 
 figures:
-	$(PY) cd apps/api && python -m eval.runners.figures
+	$(PY) cd apps/api && PYTHONPATH=../.. python -m eval.runners.figures

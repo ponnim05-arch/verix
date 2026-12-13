@@ -445,7 +445,8 @@
               "F3",
               "F4",
               "F5",
-              "F6"
+              "F6",
+              "NONE"
             ],
             "title": "Category",
             "type": "string"

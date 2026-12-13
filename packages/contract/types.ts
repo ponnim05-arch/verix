@@ -429,7 +429,7 @@ export interface components {
              * Category
              * @enum {string}
              */
-            category: "F1" | "F2" | "F3" | "F4" | "F5" | "F6";
+            category: "F1" | "F2" | "F3" | "F4" | "F5" | "F6" | "NONE";
             /** Detector */
             detector: string;
             /**

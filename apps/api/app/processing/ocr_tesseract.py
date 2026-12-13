@@ -11,8 +11,9 @@ from app.processing.types import OCRResult, Word
 class TesseractEngine:
     """Secondary/primary OCR (see ASSUMPTIONS A1). `psm` varies the layout analysis for a second reading."""
 
-    def __init__(self, psm: int = 6, lang: str = "eng", name: str = "tesseract", preprocess: str | None = None) -> None:
+    def __init__(self, psm: int = 6, lang: str = "eng", name: str = "tesseract", preprocess: str | None = None, timeout_s: float | None = None) -> None:
         self.psm, self.lang, self.name, self.preprocess = psm, lang, name, preprocess
+        self.timeout_s = timeout_s or 0  # 0 = no limit; a call that exceeds it raises, which the workflow records as a tool failure (F4)
 
     @staticmethod
     def version() -> str:
@@ -26,7 +27,7 @@ class TesseractEngine:
                 im = ImageOps.autocontrast(im.convert("L"), cutoff=1).resize((int(w * 1.5), int(h * 1.5)), Image.Resampling.LANCZOS)
                 im = im.filter(ImageFilter.UnsharpMask(radius=2, percent=150, threshold=2)).convert("RGB")
             pw, ph = im.size  # coordinates come back in the processed image's pixels
-            data = pytesseract.image_to_data(im, lang=self.lang, config=f"--psm {self.psm}", output_type=pytesseract.Output.DICT)
+            data = pytesseract.image_to_data(im, lang=self.lang, config=f"--psm {self.psm}", output_type=pytesseract.Output.DICT, timeout=self.timeout_s)
         words: list[Word] = []
         for i, text in enumerate(data["text"]):
             text = text.strip()

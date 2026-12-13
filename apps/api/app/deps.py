@@ -41,9 +41,13 @@ def get_provider() -> LLMProvider:
     return build_provider()
 
 
+def _call_timeout() -> float:
+    return float(load_yaml_config().get("ocr", {}).get("call_timeout_s", 0))
+
+
 @lru_cache
 def get_ocr() -> OCREngine:
-    return TesseractEngine(psm=int(load_yaml_config().get("ocr", {}).get("psm", 6)))
+    return TesseractEngine(psm=int(load_yaml_config().get("ocr", {}).get("psm", 6)), timeout_s=_call_timeout())
 
 
 def get_extractor() -> Extractor:
@@ -58,12 +62,12 @@ def get_extractor() -> Extractor:
 def get_ocr_alt() -> OCREngine:
     """Second reading from a differently-configured engine (ASSUMPTIONS A8); swap for PaddleOCR when available."""
     ocr = load_yaml_config().get("ocr", {})
-    return TesseractEngine(psm=int(ocr.get("secondary_psm", 4)), name="tesseract_alt", preprocess=ocr.get("secondary_preprocess"))
+    return TesseractEngine(psm=int(ocr.get("secondary_psm", 4)), name="tesseract_alt", preprocess=ocr.get("secondary_preprocess"), timeout_s=_call_timeout())
 
 
 def ocr_factory(psm: int, preprocess: str | None) -> OCREngine:
     """A differently configured reading for recovery action R2."""
-    return TesseractEngine(psm=psm, name=f"tesseract_psm{psm}", preprocess=preprocess)
+    return TesseractEngine(psm=psm, name=f"tesseract_psm{psm}", preprocess=preprocess, timeout_s=_call_timeout())
 
 
 @lru_cache

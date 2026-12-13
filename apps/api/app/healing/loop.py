@@ -52,6 +52,7 @@ class HealDeps:
     detector_cfg: DetectorConfig
     policy: RecoveryPolicy
     heal_cfg: dict[str, Any] = field(default_factory=dict)  # the `healing` section of the configuration
+    diagnose: bool = True  # False for System B: failures are retried without being explained (TRD 8.3)
 
 
 @dataclass
@@ -182,7 +183,7 @@ def heal(session: Session, deps: HealDeps, doc_id: str, *, emit: Emit, budget: B
         # diagnose and choose
         plan: dict[str, list[tuple[str, Signals, Diagnosis]]] = defaultdict(list)
         sigs = {fid: signals_for(fid) for fid in live}
-        diags = {fid: diagnose(sigs[fid], deps.detector_cfg) for fid in live}
+        diags = {fid: (diagnose(sigs[fid], deps.detector_cfg) if deps.diagnose else Diagnosis("NONE", "off", ("Diagnosis is off for this system.",))) for fid in live}
         explained = next((d for d in diags.values() if d.category in ("F1", "F2", "F3", "F4")), None)
         for fid in live:  # a number that fails to add up beside a value being repaired is repaired with it
             if diags[fid].category == "NONE" and "arithmetic" in sigs[fid].failed_validators and explained is not None:
@@ -197,7 +198,7 @@ def heal(session: Session, deps: HealDeps, doc_id: str, *, emit: Emit, budget: B
                 fail = Failure(document_id=doc.id, field_id=fid, category=diag.category, detector=diag.detector, signals=sig.flat())
                 session.add(fail)
                 say("failure_detected", f"{_label(f)}: {diag.reasons[0]}", {"key": f.key, "category": diag.category, "reasons": list(diag.reasons)})
-            if not diag.explained or diag.category == "F5" or not budget.field_ok(st.attempts):
+            if (deps.diagnose and (not diag.explained or diag.category == "F5")) or not budget.field_ok(st.attempts):
                 finalize(fid)
                 continue
             ctx = PolicyContext(f.key, f.row_no, diag.category, sig.flat(), frozenset(st.failed), st.attempts,
@@ -294,7 +295,7 @@ def _run_group(session: Session, deps: HealDeps, env: ActionEnv, budget: Budget,
         st.failed.add(action.id)
         failure = session.scalar(select(Failure).where(Failure.field_id == fid).order_by(Failure.id.desc()).limit(1))
         if failure is None:  # an attempt always hangs off a recorded failure
-            failure = Failure(document_id=doc.id, field_id=fid, category=diag.category if diag.category != "NONE" else "F1", detector=diag.detector, signals=sig.flat())
+            failure = Failure(document_id=doc.id, field_id=fid, category=diag.category, detector=diag.detector, signals=sig.flat())
             session.add(failure)
             session.flush()
         session.add(RecoveryAttempt(id=attempt_ids[fid], failure_id=failure.id, field_id=fid, attempt_no=st.attempts, action=action.id,

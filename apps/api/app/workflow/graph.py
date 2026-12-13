@@ -22,7 +22,7 @@ from app.healing.actions import OcrFactory
 from app.healing.budgets import Budget
 from app.healing.detector import DetectorConfig
 from app.healing.loop import HealDeps, heal
-from app.healing.policy import RecoveryPolicy, RulePolicy
+from app.healing.policy import BlindRetryPolicy, RecoveryPolicy, RulePolicy
 from app.processing.extract import Extractor
 from app.processing.ocr_base import OCREngine
 from app.providers.llm_base import LLMProvider
@@ -148,9 +148,10 @@ def build_graph(deps: WorkflowDeps) -> Any:
 
     def recovery_body(s: Session, st: WorkState, e: Emitter) -> tuple[str, dict[str, Any]]:
         heal_cfg = deps.heal_cfg if deps.heal_cfg is not None else dict(load_yaml_config().get("healing", {}))
+        blind = st.get("system", "C") == "B"  # System B: no diagnosis, same-step retries, same attempt budget as C (TRD 8.3)
         hd = HealDeps(store=deps.store, ocr=deps.ocr, ocr_alt=deps.ocr_alt, ocr_factory=deps.ocr_factory, extractor=deps.extractor, provider=deps.provider,
-                      validator_cfg=deps.validator_cfg, detector_cfg=deps.detector_cfg or DetectorConfig.from_config(), policy=deps.policy or RulePolicy(),
-                      heal_cfg=heal_cfg)
+                      validator_cfg=deps.validator_cfg, detector_cfg=deps.detector_cfg or DetectorConfig.from_config(),
+                      policy=BlindRetryPolicy() if blind else (deps.policy or RulePolicy()), heal_cfg=heal_cfg, diagnose=not blind)
 
         def emit(type_: str, detail: str, data: dict[str, Any] | None) -> None:
             e.emit(type_, stage="recovery", detail=detail, data=data)

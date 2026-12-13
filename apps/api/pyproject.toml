@@ -11,6 +11,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest", "hypothesis", "ruff", "mypy"]
 ocr = ["paddleocr", "pytesseract"]
+eval = ["matplotlib"]  # figures only (make figures); the statistics are implemented in eval/metrics/stats.py
 
 [tool.ruff]
 line-length = 140
@@ -30,7 +31,7 @@ exclude = ["tests/"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = [".", "../.."]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E501"]

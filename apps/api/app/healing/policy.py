@@ -48,3 +48,15 @@ class RulePolicy:
 
     def update(self, ctx: PolicyContext, choice: ActionChoice, reward: float) -> None:
         return None  # rules do not learn
+
+
+class BlindRetryPolicy:
+    """System B: no diagnosis. Whatever failed, repeat the same step with the same settings until the attempt budget is spent."""
+    name = "blind_retry"
+    ACTION = "R0_blind_retry"
+
+    def select(self, ctx: PolicyContext) -> ActionChoice | None:
+        return ActionChoice(self.ACTION) if self.ACTION in ctx.available else None
+
+    def update(self, ctx: PolicyContext, choice: ActionChoice, reward: float) -> None:
+        return None
