@@ -308,7 +308,8 @@
               "verified",
               "recovered",
               "needs_review",
-              "unresolved"
+              "unresolved",
+              "unverified"
             ],
             "title": "Status",
             "type": "string"
@@ -431,6 +432,11 @@
           },
           "unresolved": {
             "title": "Unresolved",
+            "type": "integer"
+          },
+          "unverified": {
+            "default": 0,
+            "title": "Unverified",
             "type": "integer"
           },
           "verified": {
@@ -1557,7 +1563,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {

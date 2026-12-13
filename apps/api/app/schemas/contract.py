@@ -9,7 +9,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 # ---- Section 4: enumerations -------------------------------------------------
-FieldStatus = Literal["verified", "recovered", "needs_review", "unresolved"]
+FieldStatus = Literal["verified", "recovered", "needs_review", "unresolved", "unverified"]
 DocumentStatus = Literal["verified", "partially_verified", "needs_review", "failed"]
 JobState = Literal["queued", "running", "completed", "failed"]
 Stage = Literal[
@@ -40,6 +40,7 @@ class FieldCounts(Model):
     recovered: int
     needs_review: int
     unresolved: int
+    unverified: int = 0
 
 
 class DocumentSummary(Model):

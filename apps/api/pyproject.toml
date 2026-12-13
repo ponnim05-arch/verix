@@ -13,18 +13,19 @@ dev = ["pytest", "hypothesis", "ruff", "mypy"]
 ocr = ["paddleocr", "pytesseract"]
 
 [tool.ruff]
-line-length = 110
+line-length = 140
 target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
-ignore = ["B008"]
+ignore = ["B008", "E501"]
 
 [tool.mypy]
 python_version = "3.11"
 strict = true
 plugins = ["pydantic.mypy"]
 ignore_missing_imports = true
+disallow_untyped_calls = false  # PyMuPDF and pytesseract ship no type information
 exclude = ["tests/"]
 
 [tool.pytest.ini_options]

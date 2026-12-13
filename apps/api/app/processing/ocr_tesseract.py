@@ -1,0 +1,35 @@
+from __future__ import annotations
+
+import io
+
+import pytesseract
+from PIL import Image
+
+from app.processing.types import OCRResult, Word
+
+
+class TesseractEngine:
+    """Secondary/primary OCR (see ASSUMPTIONS A1). `psm` varies the layout analysis for a second reading."""
+
+    def __init__(self, psm: int = 6, lang: str = "eng", name: str = "tesseract") -> None:
+        self.psm, self.lang, self.name = psm, lang, name
+
+    @staticmethod
+    def version() -> str:
+        return str(pytesseract.get_tesseract_version())
+
+    def read(self, png: bytes) -> OCRResult:
+        with Image.open(io.BytesIO(png)) as src:
+            im = src.convert("RGB")
+            w, h = im.size
+            data = pytesseract.image_to_data(im, lang=self.lang, config=f"--psm {self.psm}", output_type=pytesseract.Output.DICT)
+        words: list[Word] = []
+        for i, text in enumerate(data["text"]):
+            text = text.strip()
+            conf = float(data["conf"][i])
+            if not text or conf < 0:
+                continue
+            x, y, bw, bh = data["left"][i], data["top"][i], data["width"][i], data["height"][i]
+            words.append(Word(text=text, bbox=(round(x / w, 5), round(y / h, 5), round((x + bw) / w, 5), round((y + bh) / h, 5)), conf=round(conf / 100, 3)))
+        mean = sum(x.conf for x in words) / len(words) if words else 0.0
+        return OCRResult(words=words, mean_conf=round(mean, 4), engine=self.name, version=self.version(), width=w, height=h, params={"psm": self.psm, "lang": self.lang})

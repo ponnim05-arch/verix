@@ -1,5 +1,5 @@
 import { bboxToRect, pointInBbox } from "./bbox";
-import { formatMoney, formatNumber, formatDate, parseIndianDate, groupIndian, safeFilename } from "./format";
+import { formatMoney, formatNumber, formatDate, parseIndianDate, groupIndian, safeFilename, displayValue } from "./format";
 
 describe("Indian number formatting", () => {
   it("groups lakh and crore", () => {
@@ -39,3 +39,15 @@ describe("bbox maths", () => {
 });
 
 it("sanitises filenames", () => expect(safeFilename("../a\\b\u0001.pdf")).toBe(".._a_b_.pdf"));
+
+describe("displayValue never assumes a currency", () => {
+  it("shows the extracted text when no currency was printed", () => {
+    expect(displayValue("9,000.00", { amount: "9000.00", currency: null }, true)).toBe("9,000.00");
+  });
+  it("formats with the symbol when the currency is known", () => {
+    expect(displayValue("9,000.00", { amount: "9000.00", currency: "INR" }, true)).toBe("₹9,000.00");
+  });
+  it("reports missing values as not found", () => {
+    expect(displayValue(null, null)).toBe("Not found in document");
+  });
+});

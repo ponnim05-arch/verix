@@ -133,7 +133,7 @@ export function Results() {
     <div onKeyDown={onKeyDown}>
       <PageHeader
         title={<>Extraction results<span className="block text-[18px] text-text-3 sm:ml-3 sm:inline"><span className="hidden sm:inline">· </span>{safeFilename(res.document.filename)}</span></>}
-        subtitle={`${c.verified} verified · ${c.recovered} recovered · ${c.needs_review} needs review`}
+        subtitle={`${c.verified} verified · ${c.recovered} recovered · ${c.needs_review} needs review${c.unverified ? ` · ${c.unverified} not yet checked` : ""}`}
         actions={<>
           <span className="rounded-pill bg-sunk px-3 py-1 text-[12px] font-semibold capitalize">{res.document.category}</span>
           <Button onClick={() => nav(`/documents/${id}/recovery`)}>Recovery history</Button>

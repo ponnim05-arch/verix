@@ -65,7 +65,10 @@ export function formatTimeOfDay(iso: string): string {
 export function displayValue(raw: string | null, norm: Record<string, unknown> | null | undefined, symbol = false): string {
   if (raw === null) return "Not found in document";
   if (norm && typeof norm["amount"] === "string") {
-    return formatMoney(norm["amount"] as string, (norm["currency"] as string) ?? "INR", symbol);
+    const cur = norm["currency"];
+    // No printed currency: show the text as extracted. Never assume a currency (FR-NI).
+    if (typeof cur !== "string" || !cur) return raw;
+    return formatMoney(norm["amount"] as string, cur, symbol);
   }
   return raw;
 }

@@ -359,7 +359,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "verified" | "recovered" | "needs_review" | "unresolved";
+            status: "verified" | "recovered" | "needs_review" | "unresolved" | "unverified";
             /** Unresolved Reason */
             unresolved_reason?: string | null;
             /**
@@ -401,6 +401,11 @@ export interface components {
             recovered: number;
             /** Unresolved */
             unresolved: number;
+            /**
+             * Unverified
+             * @default 0
+             */
+            unverified: number;
             /** Verified */
             verified: number;
         };
@@ -789,7 +794,7 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

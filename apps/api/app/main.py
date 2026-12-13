@@ -1,20 +1,32 @@
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import errors
 from app.api import routes_documents, routes_health, routes_misc
 from app.config import get_settings
+from app.db.session import init_db
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    init_db()  # dev convenience; production schema comes from Alembic migrations
+    yield
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="VERIX API", version="0.1.0")
+    app = FastAPI(title="VERIX API", version="0.1.0", lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=get_settings().cors_origins.split(","),
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    errors.install(app)
     app.include_router(routes_health.router, prefix="/api/v1")
     app.include_router(routes_documents.router, prefix="/api/v1")
     app.include_router(routes_misc.router, prefix="/api/v1")
