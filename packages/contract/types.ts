@@ -49,7 +49,7 @@ export interface paths {
         };
         /**
          * Events
-         * @description Server-Sent Events stream of ProcessingEvent objects (text/event-stream).
+         * @description Server-Sent Events stream of ProcessingEvent objects (text/event-stream). Send `Accept: application/json` for the same events as a JSON array (polling fallback).
          */
         get: operations["events_api_v1_documents__document_id__events_get"];
         put?: never;
