@@ -167,3 +167,28 @@ def test_legibility_blocks_agreeing_but_unclear_readings() -> None:
 
 def test_legibility_passes_for_text_layer_confidence() -> None:
     assert status(make_ctx(GOOD, GOOD_ITEMS, currency="INR"), "total", "legibility") == "pass"
+
+
+def test_a_name_that_is_a_gstin_fails_schema() -> None:
+    ctx = make_ctx({**GOOD, "vendor": "22TXFHK7503A1Z3"}, GOOD_ITEMS, currency="INR")
+    assert status(ctx, "vendor", "schema") == "fail"
+
+
+def test_an_amount_with_another_decimal_mark_than_the_page_fails_schema() -> None:
+    ctx = make_ctx(GOOD, [("Steel bolts", "9", "503,25", "4529.25")], currency="INR")
+    assert status(ctx, "unit_price", "schema", 1) == "fail"
+    assert status(ctx, "subtotal", "schema") == "pass"
+
+
+def test_a_page_that_uses_decimal_commas_throughout_is_not_penalised() -> None:
+    eu = {**GOOD, "subtotal": "9000,00", "tax": "1620,00", "total": "10620,00"}
+    ctx = make_ctx(eu, [("Steel bolts", "9", "503,25", "4529,25")], currency="INR")
+    assert status(ctx, "unit_price", "schema", 1) == "pass"
+
+
+def test_a_value_touching_the_page_edge_may_be_cut_off_and_fails_schema() -> None:
+    ctx = make_ctx(GOOD, GOOD_ITEMS, currency="INR")
+    v = next(f for f in ctx.fields if f.key == "vendor")
+    cut = dataclasses.replace(v, bbox=(0.0, v.bbox[1], 0.27, v.bbox[3]))  # type: ignore[index]
+    ctx2 = dataclasses.replace(ctx, fields=tuple(cut if f.key == "vendor" else f for f in ctx.fields))
+    assert status(ctx2, "vendor", "schema") == "fail"

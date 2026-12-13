@@ -12,7 +12,7 @@ from sqlalchemy.orm import sessionmaker
 from test_workflow import invoice_words, layout
 
 from app import deps
-from app.db.models import Base, Candidate, Failure, Field, JobEvent, RecoveryAttempt, ReviewItem
+from app.db.models import Base, Candidate, Failure, Field, Job, JobEvent, ProcessingRun, RecoveryAttempt, ReviewItem
 from app.db.session import make_engine
 from app.healing.invariants import check_invariants
 from app.main import create_app
@@ -58,13 +58,13 @@ class Boom:
 
 class Rig:
     def __init__(self, tmp: Path, *, primary: list[list[Word]], alt: list[list[Word]] | None = None, factory_readings: list[list[Word]] | None = None,
-                 heal: dict | None = None, provider: FakeProvider | None = None, ocr_override: OCREngine | None = None) -> None:
+                 heal: dict | None = None, provider: FakeProvider | None = None, ocr_override: OCREngine | None = None, alt_override: OCREngine | None = None) -> None:
         self.engine = make_engine("sqlite://")
         Base.metadata.create_all(self.engine)
         self.factory = sessionmaker(self.engine, expire_on_commit=False)
         self.store = LocalFileStore(tmp / "store")
         self.primary = ocr_override or SeqOCR(primary)
-        self.alt = SeqOCR(alt if alt is not None else primary)
+        self.alt = alt_override or SeqOCR(alt if alt is not None else primary)
         self.r2 = SeqOCR(factory_readings if factory_readings is not None else primary)
         cfg = {**HEAL, **(heal or {})}
         wd = WorkflowDeps(factory=self.factory, store=self.store, ocr=self.primary, ocr_alt=self.alt, extractor=RuleExtractor(), provider=provider or FakeProvider(),
@@ -350,3 +350,17 @@ def test_system_b_is_gated_like_everything_else_when_a_retry_differs(make: Calla
     assert r.fields(doc)["total"].status == "recovered"  # became recovered only through the gate
     with r.factory() as s:
         assert check_invariants(s, doc) == []
+
+
+def test_a_failed_second_reading_holds_fields_for_review_instead_of_failing_the_job(make: Callable[..., tuple[Rig, TestClient]]) -> None:
+    """A tool failure in the independent reading must not lose the document, and nothing may be accepted on one reading."""
+    r, c = make(primary=[CLEAN], alt_override=Boom())
+    doc = r.upload(c)
+    with r.factory() as s:
+        job = s.scalars(select(Job).where(Job.document_id == doc)).one()
+        assert job.error is None
+        runs = s.scalars(select(ProcessingRun).where(ProcessingRun.document_id == doc, ProcessingRun.tool == "ocr_secondary")).all()
+        assert runs and runs[0].status == "failed" and "engine timed out" in (runs[0].error or "")
+        assert check_invariants(s, doc) == []
+    states = {f.status for f in r.fields(doc).values() if f.current_candidate_id is not None}
+    assert states <= {"needs_review"}  # held, never verified or recovered on a single reading

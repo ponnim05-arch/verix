@@ -40,6 +40,7 @@ class ValidatorConfig:
     date_min_year: int = 1990
     date_max_future_days: int = 366
     amount_max: float = 1e11
+    edge_margin: float = 0.002
     gst_slabs_percent: tuple[float, ...] = (0, 0.25, 3, 5, 12, 18, 28)
     gst_rate_tolerance_pp: float = 0.2
 
@@ -56,6 +57,7 @@ class ValidatorConfig:
             crossengine_margin=float(v.get("crossengine_margin", d.crossengine_margin)),
             legibility_min_conf=float(v.get("legibility_min_conf", d.legibility_min_conf)),
             require_independent_soft_pass=bool(v.get("require_independent_soft_pass", d.require_independent_soft_pass)),
+            edge_margin=float(v.get("edge_margin", d.edge_margin)),
             blocking_soft=tuple(v.get("blocking_soft", d.blocking_soft)),
             gstin_enabled=bool(opt.get("gstin", d.gstin_enabled)),
             gst_consistency_enabled=bool(opt.get("gst_consistency", d.gst_consistency_enabled)),

@@ -23,6 +23,7 @@ validators:
   date_min_year: 1990
   date_max_future_days: 366
   amount_max: 100000000000
+  edge_margin: 0.002              # normalised; a value whose box touches the page edge may be cut off (placeholder: tune on dev only)
   gst_slabs_percent: [0, 0.25, 3, 5, 12, 18, 28]
   gst_rate_tolerance_pp: 0.2
 ocr: {psm: 6, secondary_psm: 6, secondary_preprocess: enhance, call_timeout_s: 30}  # a slower call fails as a tool error (F4); 0 = no limit

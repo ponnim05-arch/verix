@@ -53,3 +53,14 @@ def test_receipt_skips_invoice_only_fields() -> None:
     words = TesseractEngine().read(to_png(draw_invoice())).words
     ex = RuleExtractor().extract(words, "receipt")
     assert "customer_gstin" not in ex.fields and "customer_name" not in ex.fields
+
+
+def test_vendor_is_never_taken_from_the_buyer_block() -> None:
+    """When the header is unreadable, the line after 'Bill To' is the customer, not a fallback vendor (FR-NI)."""
+    from app.processing.types import Word
+
+    def line(y: float, *texts: str) -> list[Word]:
+        return [Word(t, (0.1 + 0.15 * i, y, 0.2 + 0.15 * i, y + 0.02), 0.9) for i, t in enumerate(texts)]
+
+    words = line(0.10, "Invoice", "No:", "INV-1001") + line(0.14, "Bill", "To:") + line(0.18, "Desai", "Associates")
+    assert RuleExtractor().extract(words, "invoice").fields["vendor"].value is None

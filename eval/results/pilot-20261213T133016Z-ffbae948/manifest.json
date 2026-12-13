@@ -1,0 +1,150 @@
+{
+ "caveats": [
+  "Synthetic invoices rendered from a generator; faults cover category F1 only. Results do not describe real documents.",
+  "Latency is wall-clock time under parallel workers, so it is noisy and excluded from `outcome_sha256`.",
+  "This is a pilot on the dev split: use it to debug the harness, not as a result."
+ ],
+ "config": {
+  "detector": {
+   "blur_threshold": 0.25,
+   "contrast_min": 15.0,
+   "disagreement_max": 0.3,
+   "garbage_char_ratio_max": 0.15,
+   "low_conf_fraction_max": 0.25,
+   "noise_max": 8.0,
+   "ocr_conf_min": 0.8,
+   "skew_deg_max": 1.0,
+   "text_height_min_px": 12.0
+  },
+  "healing": {
+   "actions": {
+    "R1": {
+     "clahe": true,
+     "deblur_nsr": 0.003,
+     "deblur_sigmas": [
+      2.0,
+      3.0,
+      4.0
+     ],
+     "deskew": true,
+     "upscale": 1.0
+    },
+    "R2": {
+     "evidence": {
+      "preprocess": "enhance",
+      "psm": 4
+     },
+     "verify": {
+      "preprocess": null,
+      "psm": 11
+     }
+    }
+   },
+   "blind_retry_n": 2,
+   "document_cost_cap_usd": 0.25,
+   "document_timeout_s": 120,
+   "max_retries_per_document": 6,
+   "max_retries_per_field": 2,
+   "system": "C",
+   "vlm_enabled": false
+  },
+  "path": "configs/default.yaml",
+  "sha256": "eb36e08f4d865b21428ccc5c19fad11235d971f0689ce8ac9f0de1888cef8ca9",
+  "validators": {
+   "amount_max": 100000000000,
+   "arithmetic_tolerance": 0.01,
+   "blocking_soft": [
+    "crossengine",
+    "gstin"
+   ],
+   "crossengine_margin": 0.03,
+   "crossengine_min_ratio": 1.0,
+   "date_max_future_days": 366,
+   "date_min_year": 1990,
+   "edge_margin": 0.002,
+   "grounding_margin": 0.01,
+   "grounding_min_ratio": 0.88,
+   "gst_rate_tolerance_pp": 0.2,
+   "gst_slabs_percent": [
+    0,
+    0.25,
+    3,
+    5,
+    12,
+    18,
+    28
+   ],
+   "legibility_min_conf": 0.75,
+   "optional": {
+    "gst_consistency": true,
+    "gstin": true
+   },
+   "require_independent_soft_pass": true
+  }
+ },
+ "dataset": {
+  "dataset_hash": "558eb51b27ce6e7e7df302137331721b78934adc6a7ae9f836de4e8e65ea8806",
+  "generator": "synth-invoice-1",
+  "n_cases": 60,
+  "n_clean": 30,
+  "n_faulted": 30,
+  "name": "synth-v1",
+  "split": "dev",
+  "synthetic": true
+ },
+ "files": {
+  "cases.jsonl": "865a5152e63706d58810c182caf17dd308b8b8cd317dbbf6d054649fb9eac498",
+  "metrics.json": "fc0140feda9614f1f7cf6431d4bc7de59a90aafee6e8ffd19a9f96dba1019942",
+  "tables.md": "7abc86209ef3ed73ea7dec88ea38aaa8f2a5f00a494a3aa7ff0807872242e503"
+ },
+ "git": {
+  "branch": "claude/busy-ritchie-dekn71",
+  "commit": "319ac238a28d1911ca0f5da790f9fd3d7489496c",
+  "diff_sha256": "a13c9dba4f6cd5ba095eecf00f7e5632428daac46d981772a5548b75120d90e1",
+  "dirty": true
+ },
+ "kind": "pilot",
+ "models": {
+  "extractor": "rules (RuleExtractor)",
+  "note": "No language model is called in this run: extraction is rule-based and the vision action is off, so model cost is 0.",
+  "provider": {
+   "cache": true,
+   "model": "",
+   "name": "fake",
+   "seed": 7,
+   "temperature": 0.0
+  },
+  "vlm_enabled": false
+ },
+ "outcome_sha256": "ffbae948ffcb416be165286956eda1f587866a2ac2888ef752ab36b965455403",
+ "repetitions": 1,
+ "repetitions_note": "OCR, extraction and validation are deterministic and no model is called, so repeated runs add nothing. Repetitions are required once a non-deterministic provider is used.",
+ "run_id": "pilot-20261213T133016Z-ffbae948",
+ "seeds": {
+  "bootstrap": 20260101,
+  "dataset": 20260101,
+  "fault_seeds": "per case, in cases.jsonl via the dataset manifest"
+ },
+ "started_at": "2026-12-13T13:30:16.690952+00:00",
+ "stats": {
+  "bootstrap_resamples": 10000,
+  "interval": "95% percentile, resampling documents",
+  "tests": "McNemar exact, Wilcoxon signed-rank, Holm per subset"
+ },
+ "systems": [
+  "A",
+  "B",
+  "C"
+ ],
+ "tools": {
+  "cpus": "4",
+  "numpy": "2.5.5",
+  "ocr_primary": "tesseract 5.3.4",
+  "ocr_secondary": "tesseract_alt 5.3.4",
+  "opencv": "5.1.0",
+  "pillow": "13.0.0",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+  "python": "3.13.18"
+ },
+ "wall_seconds": 382.5
+}

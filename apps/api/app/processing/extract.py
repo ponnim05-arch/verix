@@ -130,8 +130,12 @@ class RuleExtractor:
 
     def _vendor(self, lines: list[Line]) -> RawField:
         generic = re.compile(r"^(tax\s*invoice|invoice|receipt|bill|cash\s*memo|original|duplicate|gstin.*)$", re.I)
-        cands = [ln for ln in lines[:8] if re.search(r"[A-Za-z]{3,}", ln.text) and not generic.match(ln.text.strip())
-                 and not DATE_RE.search(ln.text) and not re.search(r"gstin|invoice|receipt", ln.text, re.I)]
+        # The vendor is printed above the buyer block. Lines from a "Bill to / Customer / Buyer" label onwards belong to the customer: using one as
+        # the vendor would be a guess that merely looks like a name, so when the header is unreadable the vendor stays unresolved.
+        buyer = re.compile(r"bill(ed)?\s*to|customer|buyer|ship\s*to|sold\s*to", re.I)
+        stop = next((i for i, ln in enumerate(lines[:8]) if buyer.search(ln.text)), 8)
+        cands = [ln for ln in lines[:stop] if re.search(r"[A-Za-z]{3,}", ln.text) and not generic.match(ln.text.strip())
+                 and not DATE_RE.search(ln.text) and not re.search(r"gstin|invoice|receipt", ln.text, re.I) and not GSTIN_RE.search(ln.text.upper())]
         if not cands:
             return RawField(None)
         best = max(cands, key=lambda ln: ln.height - 0.0001 * lines.index(ln))

@@ -110,7 +110,14 @@ def stage_source_verification(session: Session, store: FileStore, doc_id: str, *
     if not detection.pending:
         return doc
     t0 = _now()
-    ensure_secondary_reading(session, store, doc, ocr_alt)
+    try:
+        ensure_secondary_reading(session, store, doc, ocr_alt)
+    except Exception as exc:  # noqa: BLE001  a failed second reading is a tool failure (F4), not a reason to lose the document
+        # Without an independent reading no field can pass the cross-engine check, so every pending field is held for review (never accepted on one
+        # reading) and recovery may retry with another configuration. The failure is stored as a failed run so it is visible, not hidden.
+        session.add(ProcessingRun(document_id=doc.id, stage="ocr", tool="ocr_secondary", params={"role": "secondary"}, started_at=t0, ended_at=_now(),
+                                  status="failed", error=f"{type(exc).__name__}: {exc}"))
+        session.flush()
     ctx, fields, cands = build_context(session, doc, cfg, today)
     group = [v for v in build_verifiers(cfg) if v.name not in GROUP_DETECT]
     results: dict[str, dict[str, VerifierResult]] = {fid: dict(per) for fid, per in detection.results.items()}
