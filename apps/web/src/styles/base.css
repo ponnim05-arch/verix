@@ -33,3 +33,15 @@
   @keyframes reveal-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   .reveal-node { opacity: 0; animation: reveal-in 200ms var(--ease-out) forwards; }
 }
+
+@layer components {
+  @keyframes draw-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+  .draw-in { animation: draw-in var(--dur-slow) var(--ease-out) both; background: var(--evidence); }
+}
+
+@layer components {
+  @keyframes link-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .link-draw { stroke-dasharray: 1; animation: link-draw var(--dur-slow) var(--ease-out) both; }
+  @keyframes region-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.015); } }
+  .region-pulse { animation: region-pulse 240ms var(--ease-out) 1; }
+}

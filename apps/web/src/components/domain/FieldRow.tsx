@@ -36,17 +36,23 @@ export function FieldRow({ field, selected, expanded, tabIndex = 0, onSelect, on
       className={clsx("border-b border-line last:border-b-0", selected && "bg-blue-50")}
       onMouseEnter={() => onHover?.(true)} onMouseLeave={() => onHover?.(false)}>
       <button type="button" tabIndex={tabIndex} aria-expanded={!!expanded} onClick={onSelect}
-        className="grid min-h-[44px] w-full grid-cols-[minmax(110px,1fr)_minmax(0,1.4fr)_auto_auto] items-center gap-4 rounded-none px-4 py-2 text-left">
+        className="grid min-h-[44px] w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 rounded-none px-4 py-2 text-left sm:grid-cols-[minmax(110px,1fr)_minmax(0,1.4fr)_auto_auto]">
         <span className="t-caption !text-text-2">{field.label}</span>
-        <span className={clsx("min-w-0 truncate", isAmount && "num text-right", missing ? "text-text-3" : "t-body-strong", field.key === "invoice_number" && "t-mono")}>
+        <span className={clsx("col-start-1 row-start-2 min-w-0 truncate sm:row-start-auto", isAmount && "num text-right", missing ? "text-text-3" : "t-body-strong", field.key === "invoice_number" && "t-mono")}>
           {displayValue(field.value_raw, field.value_norm, true)}
         </span>
-        <StatusPill status={field.status} />
-        <span className="flex items-center gap-1 text-[12px] text-text-3">
+        <span className="col-start-2 row-span-2 row-start-1 sm:row-auto sm:contents"><StatusPill status={field.status} /></span>
+        <span className="hidden items-center gap-1 text-[12px] text-text-3 sm:flex">
           {field.source ? <span className="rounded-pill bg-sunk px-2 py-0.5">p.{field.source.page_no}</span> : <span aria-hidden="true" className="w-7" />}
           <ChevronRight size={14} strokeWidth={1.5} aria-hidden="true" className={clsx("transition-transform duration-base", expanded && "rotate-90")} />
         </span>
       </button>
+      {field.review && (
+        <div className="-mt-1 px-4 pb-2 text-[12px] text-text-2" data-testid="review-note">
+          {field.review.decision === "correct" ? "Entered by reviewer" : field.review.decision === "accept" ? "Accepted by reviewer" : "Rejected by reviewer"}
+          {field.review.corrected_value ? <> · <span className="t-mono num">{field.review.corrected_value}</span></> : null} · not machine-verified
+        </div>
+      )}
       {was && <div className="-mt-1 px-4 pb-2 text-[12px] text-text-3">was <s className="num">{was}</s> · <button type="button" className="font-semibold text-blue-600 underline" onClick={onSeeRecovery}>see how</button></div>}
       {expanded && (
         <div className="space-y-3 px-4 pb-4 pt-1" data-testid="field-detail">

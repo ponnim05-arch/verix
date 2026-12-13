@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { Fragment } from "react";
 import { formatLatency, formatTimeOfDay } from "@/lib/format";
 import type { RecoveryAttempt, RecoveryHistory } from "@/lib/types";
 import { BeforeAfter } from "./BeforeAfter";
@@ -25,9 +26,9 @@ function cause(a: RecoveryAttempt): string {
   return `Cause: ${CAUSES[a.failure.category] ?? a.failure.category}${bits.length ? ` (${bits.join(", ")})` : ""}`;
 }
 
-function Node({ children, tone = "ink", delay, reveal }: { children: React.ReactNode; tone?: "ink" | "red" | "dashed"; delay: number; reveal: boolean }) {
+function Node({ children, tone = "ink", delay, reveal, attempt, outcome }: { children: React.ReactNode; tone?: "ink" | "red" | "dashed"; delay: number; reveal: boolean; attempt?: string; outcome?: string }) {
   return (
-    <li className={clsx("relative pb-6 pl-8", reveal && "reveal-node")} style={reveal ? { animationDelay: `${delay}ms` } : undefined}>
+    <li data-attempt={attempt} data-outcome={outcome} className={clsx("relative pb-6 pl-8", reveal && "reveal-node")} style={reveal ? { animationDelay: `${delay}ms` } : undefined}>
       <span aria-hidden="true" className={clsx("absolute left-0 top-1.5 h-3 w-3 rounded-pill border-2",
         tone === "red" ? "border-red-700 bg-red-700" : tone === "dashed" ? "border-dashed border-ink-500 bg-surface" : "border-ink-900 bg-ink-900")} />
       {children}
@@ -53,8 +54,8 @@ export function HealingTimeline({ history, labels, startedAt, fieldCount, reveal
         </Node>
       )}
       {shown.map((a) => (
-        <div key={a.id} data-attempt={a.id} data-outcome={a.outcome}>
-          <Node reveal={reveal} delay={d()}>
+        <Fragment key={a.id}>
+          <Node reveal={reveal} delay={d()} attempt={a.id} outcome={a.outcome}>
             <div className="t-body-strong">Error detected · {labels[a.field_key] ?? a.field_key}</div>
             <div className="text-text-2">{a.before?.validators.find((v) => v.status === "fail")?.detail ?? "A validator failed."}</div>
             <div className="text-[13px] text-text-3">{cause(a)}</div>
@@ -69,7 +70,7 @@ export function HealingTimeline({ history, labels, startedAt, fieldCount, reveal
             <div className="mt-2"><BeforeAfter attempt={a} /></div>
             <div className="mt-1 text-[12px] text-text-3">Policy: {a.policy ?? "n/a"}{a.started_at ? ` · ${formatTimeOfDay(a.started_at)}` : ""}</div>
           </Node>
-        </div>
+        </Fragment>
       ))}
       {unresolved.map((u) => (
         <Node key={u.field_key} reveal={reveal} delay={d()} tone="dashed">

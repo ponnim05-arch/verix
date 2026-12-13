@@ -2,6 +2,7 @@ export { Button } from "./Button";
 export { Dialog } from "./Dialog";
 export { EmptyState } from "./EmptyState";
 export { Input, Select } from "./Input";
+export { Popover, PopoverClose } from "./Popover";
 export { Segmented } from "./Segmented";
 export { Skeleton } from "./Skeleton";
 export { TabContent, Tabs } from "./Tabs";

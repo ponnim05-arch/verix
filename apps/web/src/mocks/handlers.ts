@@ -3,6 +3,16 @@ import type { ReviewEvent } from "@/lib/types";
 import { addUpload, overview, store, summaries } from "./data";
 
 const A = "/api/v1";
+
+/** Reviewer decisions are attributed events and never relabel a field as machine-verified (TRD 12.3 #6). */
+function applyReview(itemId: string, ev: ReviewEvent | null, undo: boolean): void {
+  const item = store.review.find((r) => r.id === itemId);
+  const field = item && store.results.get(item.document_id)?.fields.find((f) => f.key === item.field_key);
+  if (!field) return;
+  if (undo || !ev) { field.review = null; field.candidates = field.candidates.filter((c) => c.origin !== "reviewer"); return; }
+  field.review = { decision: ev.decision, reviewer: ev.reviewer, corrected_value: ev.corrected_value ?? null, created_at: ev.created_at };
+  if (ev.decision === "correct" && ev.corrected_value) field.candidates = [...field.candidates, { value_raw: ev.corrected_value, origin: "reviewer", accepted: true }];
+}
 const notFound = () => HttpResponse.json({ error: { code: "not_found", message: "Document not found" } }, { status: 404 });
 
 export const handlers = [
@@ -35,9 +45,10 @@ export const handlers = [
     const ev: ReviewEvent = { id: `rev_evt_${store.decisions.size + 1}`, review_item_id: params.id as string, decision: body.decision,
       corrected_value: body.corrected_value ?? null, reviewer: "you", created_at: new Date().toISOString() };
     store.decisions.set(params.id as string, ev);
+    applyReview(params.id as string, ev, false);
     return HttpResponse.json(ev);
   }),
-  http.delete(`${A}/review/:id/decision`, ({ params }) => { store.decisions.delete(params.id as string); return HttpResponse.json({ ok: true }); }),
+  http.delete(`${A}/review/:id/decision`, ({ params }) => { store.decisions.delete(params.id as string); applyReview(params.id as string, null, true); return HttpResponse.json({ ok: true }); }),
   http.get(`${A}/reports`, () => HttpResponse.json(summaries().map((document) => ({ document, generated_at: document.uploaded_at, unresolved: document.counts.unresolved + document.counts.needs_review })))),
   http.get(`${A}/reports/:file`, ({ params }) => {
     const id = (params.file as string).replace(/\.json$/, "");
