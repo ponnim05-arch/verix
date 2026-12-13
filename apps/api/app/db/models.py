@@ -29,6 +29,7 @@ class Document(Base):
     page_count: Mapped[int] = mapped_column(Integer, default=1)
     has_text_layer: Mapped[bool] = mapped_column(Boolean, default=False)
     is_sample: Mapped[bool] = mapped_column(Boolean, default=False)
+    injected_fault: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)  # ground truth for demo/eval cases: {fault, params, seed}
     uploaded_at: Mapped[datetime] = mapped_column(default=utcnow)
     pages: Mapped[list[Page]] = relationship(back_populates="document", order_by="Page.page_no", cascade="all, delete-orphan")
 
@@ -192,6 +193,7 @@ class ReviewEvent(Base):
     decision: Mapped[str] = mapped_column(String)
     corrected_value: Mapped[str | None] = mapped_column(Text, nullable=True)
     reviewer: Mapped[str] = mapped_column(String)
+    snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)  # the field's state before this decision, so an undo can restore it
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
 

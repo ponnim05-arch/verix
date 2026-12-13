@@ -8,6 +8,7 @@ import { EvidenceLink } from "@/components/domain/EvidenceLink";
 import { FieldRow } from "@/components/domain/FieldRow";
 import { InlineReview } from "@/components/domain/InlineReview";
 import { StatusPill } from "@/components/domain/StatusPill";
+import { DocumentTags } from "@/components/domain/DocumentTags";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button, Input, Popover, PopoverClose, Segmented, Skeleton, useToasts } from "@/components/primitives";
 import { api } from "@/lib/api";
@@ -135,6 +136,7 @@ export function Results() {
         title={<>Extraction results<span className="block text-[18px] text-text-3 sm:ml-3 sm:inline"><span className="hidden sm:inline">· </span>{safeFilename(res.document.filename)}</span></>}
         subtitle={`${c.verified} verified · ${c.recovered} recovered · ${c.needs_review} needs review${c.unverified ? ` · ${c.unverified} not yet checked` : ""}`}
         actions={<>
+          <DocumentTags d={res.document} />
           <span className="rounded-pill bg-sunk px-3 py-1 text-[12px] font-semibold capitalize">{res.document.category}</span>
           <Button onClick={() => nav(`/documents/${id}/recovery`)}>Recovery history</Button>
           <Popover trigger={<Button><Download size={16} strokeWidth={1.5} />Download</Button>}>

@@ -91,7 +91,15 @@ def mark_needs_review(session: Session, field: Field, reason: str) -> None:
         mark_unresolved(session, field, reason)
         return
     field.status = "needs_review"
-    ensure_review_item(session, field, reason)
+    item = ensure_review_item(session, field, reason)
+    item.reason = reason  # the reviewer should see the latest explanation, including what recovery tried
+    session.flush()
+
+
+def close_review_item(session: Session, field: Field) -> None:
+    """A field repaired by recovery no longer needs a person: its review item is closed as resolved (history stays)."""
+    for item in session.scalars(select(ReviewItem).where(ReviewItem.field_id == field.id, ReviewItem.status == "pending")):
+        item.status = "resolved"
     session.flush()
 
 
@@ -102,19 +110,23 @@ def mark_unresolved(session: Session, field: Field, reason: str) -> None:
 
 
 def apply_review(session: Session, field: Field, decision: str, reviewer: str, corrected_value: str | None = None) -> ReviewEvent:
-    """A person's decision (invariant 6): attributed, appended, and never labelled machine-verified."""
+    """A person's decision (invariant 6): attributed, appended, and never labelled machine-verified. A person's accept or correction
+    does not make a field `verified` or `recovered`; those labels mean the machine gate passed, and the decision is shown beside the status."""
     if not reviewer.strip():
         raise ValueError("A review decision must be attributed to a reviewer.")
+    if decision == "correct" and (not corrected_value or not corrected_value.strip()):
+        raise ValueError("A correction needs a value.")
     item = session.scalar(select(ReviewItem).where(ReviewItem.field_id == field.id, ReviewItem.status == "pending"))
     if item is None:
         item = ReviewItem(id="rev_" + uuid.uuid4().hex[:8], field_id=field.id, reason="Reviewer decision", status="pending")
         session.add(item)
         session.flush()
-    ev = ReviewEvent(review_item_id=item.id, decision=decision, corrected_value=corrected_value if decision == "correct" else None, reviewer=reviewer)
+    snap = {"status": field.status, "current_candidate_id": field.current_candidate_id, "unresolved_reason": field.unresolved_reason}
+    ev = ReviewEvent(review_item_id=item.id, decision=decision, corrected_value=corrected_value.strip() if decision == "correct" and corrected_value else None,
+                     reviewer=reviewer, snapshot=snap)
     session.add(ev)
     if decision == "correct":
-        if not corrected_value or not corrected_value.strip():
-            raise ValueError("A correction needs a value.")
+        assert corrected_value is not None
         cand = Candidate(field_id=field.id, value_raw=corrected_value.strip(), value_norm=None, page_no=None, bbox=None, origin="reviewer",
                          method="reviewer", supersedes_candidate_id=field.current_candidate_id)
         session.add(cand)
@@ -124,5 +136,22 @@ def apply_review(session: Session, field: Field, decision: str, reviewer: str, c
     elif decision == "reject":
         field.status, field.current_candidate_id, field.unresolved_reason = "unresolved", None, "Rejected by reviewer."
     item.status = "decided"
+    session.flush()
+    return ev
+
+
+def undo_review(session: Session, item: ReviewItem, reviewer: str) -> ReviewEvent:
+    """Take back the latest decision. Nothing is deleted: an `undo` event is appended and the field returns to the state saved with the
+    decision. A correction's candidate stays in the history."""
+    last = session.scalar(select(ReviewEvent).where(ReviewEvent.review_item_id == item.id).order_by(ReviewEvent.id.desc()).limit(1))
+    if last is None or last.decision == "undo" or last.snapshot is None:
+        raise ValueError("There is no decision to undo.")
+    field = session.get(Field, item.field_id)
+    assert field is not None
+    snap = last.snapshot
+    field.status, field.current_candidate_id, field.unresolved_reason = snap["status"], snap["current_candidate_id"], snap["unresolved_reason"]
+    item.status = "pending"
+    ev = ReviewEvent(review_item_id=item.id, decision="undo", reviewer=reviewer)
+    session.add(ev)
     session.flush()
     return ev

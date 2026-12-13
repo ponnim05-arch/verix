@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/demo/inject-fault": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Inject Fault */
+        post: operations["inject_fault_api_v1_demo_inject_fault_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/documents": {
         parameters: {
             query?: never;
@@ -244,7 +261,8 @@ export interface paths {
         put?: never;
         /** Review Decision */
         post: operations["review_decision_api_v1_review__item_id__decision_post"];
-        delete?: never;
+        /** Undo Review Decision */
+        delete: operations["undo_review_decision_api_v1_review__item_id__decision_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -287,6 +305,31 @@ export interface components {
              */
             category: "invoice" | "receipt" | "other";
         };
+        /**
+         * DemoFaultRequest
+         * @description Demo only. Apply a seeded fault to an uploaded document, or to a generated sample invoice when `document_id` is absent.
+         */
+        DemoFaultRequest: {
+            /** Document Id */
+            document_id?: string | null;
+            /** Fault */
+            fault: string;
+            /** Params */
+            params?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Seed
+             * @default 7
+             */
+            seed: number;
+            /**
+             * Severity
+             * @default medium
+             * @enum {string}
+             */
+            severity: "low" | "medium" | "high";
+        };
         /** DocumentResult */
         DocumentResult: {
             document: components["schemas"]["DocumentSummary"];
@@ -319,6 +362,7 @@ export interface components {
             filename: string;
             /** Id */
             id: string;
+            injected_fault?: components["schemas"]["InjectedFault"] | null;
             /** Is Sample */
             is_sample: boolean;
             /** Page Count */
@@ -429,6 +473,22 @@ export interface components {
             service: string;
             /** Status */
             status: string;
+        };
+        /**
+         * InjectedFault
+         * @description Ground truth for a demo or evaluation case: what was done to the document (TRD 15.2).
+         */
+        InjectedFault: {
+            /** Category */
+            category: string;
+            /** Fault */
+            fault: string;
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /** Seed */
+            seed: number;
         };
         /** Job */
         Job: {
@@ -752,6 +812,39 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    inject_fault_api_v1_demo_inject_fault_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DemoFaultRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_documents_api_v1_documents_get: {
         parameters: {
             query?: {
@@ -1204,12 +1297,45 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ReviewEvent"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_review_decision_api_v1_review__item_id__decision_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: boolean;
+                    };
                 };
             };
             /** @description Validation Error */

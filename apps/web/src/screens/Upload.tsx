@@ -4,13 +4,19 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { DropZone } from "@/components/domain/DropZone";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Button } from "@/components/primitives";
+import { Button, Select } from "@/components/primitives";
 import { api } from "@/lib/api";
+import { IS_MOCK } from "@/lib/mode";
 import { formatSize, validateFile, type FileKind } from "@/lib/files";
 import { safeFilename } from "@/lib/format";
 
 interface Item { id: number; file: File; error?: string; kind?: FileKind; preview?: string }
 type Choice = "auto" | "invoice" | "receipt";
+const FAULTS: { value: string; label: string }[] = [
+  { value: "blur", label: "Blurred" }, { value: "motion_blur", label: "Motion blur" }, { value: "jpeg", label: "Compressed" },
+  { value: "downscale", label: "Low resolution" }, { value: "rotation", label: "Rotated" }, { value: "low_contrast", label: "Low contrast" },
+  { value: "noise", label: "Noisy" }, { value: "occlusion", label: "Covered" },
+];
 const CHOICES: { value: Choice; label: string }[] = [{ value: "auto", label: "Automatic" }, { value: "invoice", label: "Invoice" }, { value: "receipt", label: "Receipt" }];
 let seq = 1;
 
@@ -44,6 +50,12 @@ export function Upload() {
     },
   });
 
+  const [fault, setFault] = useState("blur");
+  const damaged = useMutation({
+    mutationFn: () => api.injectFault({ fault, severity: "medium" }),
+    onSuccess: (d) => { void qc.invalidateQueries(); nav(`/documents/${d.id}/processing`); },
+  });
+
   return (
     <>
       <PageHeader title="Upload documents" subtitle="PDF, JPG, JPEG or PNG. Up to 20 MB and 20 pages each." />
@@ -71,6 +83,19 @@ export function Upload() {
               </li>
             ))}
           </ul>
+        )}
+        {!IS_MOCK && (
+          <section className="mt-10 border-t border-line pt-6" aria-labelledby="damaged-h">
+            <h2 id="damaged-h" className="t-body-strong m-0">Try a damaged sample</h2>
+            <p className="t-caption mt-1">Creates a labelled sample invoice, adds one fault on purpose, and runs it through VERIX.</p>
+            <div className="mt-3 flex items-center gap-3">
+              <Select aria-label="Fault to add" value={fault} onChange={(e) => setFault(e.target.value)}>
+                {FAULTS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
+              </Select>
+              <Button disabled={damaged.isPending} onClick={() => damaged.mutate()}>Process damaged sample</Button>
+            </div>
+            {damaged.isError && <p role="alert" className="mt-3 text-red-700">{(damaged.error as Error).message}</p>}
+          </section>
         )}
         {submit.isError && <p role="alert" className="mt-4 text-red-700">{(submit.error as Error).message}</p>}
         <div className="mt-6 flex justify-end">

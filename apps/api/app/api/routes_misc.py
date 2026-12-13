@@ -13,9 +13,11 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import load_yaml_config
-from app.db.models import Document, Field, RecoveryAttempt
+from app.db.models import Document, Field, RecoveryAttempt, ReviewItem
 from app.deps import get_db, get_factory
-from app.errors import NotFound
+from app.errors import ApiError, NotFound
+from app.healing import gate
+from app.healing.invariants import assert_invariants
 from app.schemas import contract as C
 from app.services import results
 from app.services.events import TERMINAL, latest_job, read_events, sse_frame
@@ -95,9 +97,43 @@ def review_queue(db: Db) -> list[C.ReviewItem]:
     return results.review_items(db)
 
 
-@router.post("/review/{item_id}/decision", response_model=C.ReviewEvent, tags=["review"])
-def review_decision(item_id: str, body: C.ReviewDecisionRequest) -> C.ReviewEvent:
-    raise _todo()
+@router.post("/review/{item_id}/decision", response_model=C.ReviewEvent, status_code=201, tags=["review"])
+def review_decision(item_id: str, body: C.ReviewDecisionRequest, db: Db) -> C.ReviewEvent:
+    item = db.get(ReviewItem, item_id)
+    if item is None:
+        raise NotFound("This review item")
+    if item.status != "pending":
+        raise ApiError(409, "already_decided", "A decision has already been recorded for this item.")
+    field = db.get(Field, item.field_id)
+    assert field is not None
+    try:
+        ev = gate.apply_review(db, field, body.decision, reviewer_name(), body.corrected_value)
+    except ValueError as exc:
+        raise ApiError(422, "invalid_decision", str(exc)) from exc
+    doc = db.get(Document, field.document_id)
+    assert doc is not None
+    assert_invariants(db, doc.id)
+    db.commit()
+    return C.ReviewEvent(id=f"rev_evt_{ev.id}", review_item_id=item.id, decision=body.decision, corrected_value=ev.corrected_value, reviewer=ev.reviewer,
+                         created_at=results.iso(ev.created_at))
+
+
+@router.delete("/review/{item_id}/decision", tags=["review"])
+def undo_review_decision(item_id: str, db: Db) -> dict[str, bool]:
+    item = db.get(ReviewItem, item_id)
+    if item is None:
+        raise NotFound("This review item")
+    try:
+        gate.undo_review(db, item, reviewer_name())
+    except ValueError as exc:
+        raise ApiError(409, "nothing_to_undo", str(exc)) from exc
+    db.commit()
+    return {"ok": True}
+
+
+def reviewer_name() -> str:
+    """No sign-in in this build: decisions are attributed to the configured local reviewer."""
+    return str(load_yaml_config().get("review", {}).get("reviewer", "Local reviewer"))
 
 
 @router.get("/reports", response_model=list[C.ReportRow], tags=["reports"])

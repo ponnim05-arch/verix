@@ -61,11 +61,16 @@ def get_ocr_alt() -> OCREngine:
     return TesseractEngine(psm=int(ocr.get("secondary_psm", 4)), name="tesseract_alt", preprocess=ocr.get("secondary_preprocess"))
 
 
+def ocr_factory(psm: int, preprocess: str | None) -> OCREngine:
+    """A differently configured reading for recovery action R2."""
+    return TesseractEngine(psm=psm, name=f"tesseract_psm{psm}", preprocess=preprocess)
+
+
 @lru_cache
 def get_runner() -> JobRunner:
     cfg = load_yaml_config()
     deps = WorkflowDeps(factory=get_factory(), store=get_store(), ocr=get_ocr(), ocr_alt=get_ocr_alt(), extractor=get_extractor(),
-                        provider=get_provider(), validator_cfg=ValidatorConfig.from_config(),
+                        provider=get_provider(), validator_cfg=ValidatorConfig.from_config(), ocr_factory=ocr_factory,
                         timeout_s=float(cfg.get("healing", {}).get("document_timeout_s", 120)),
                         stage_delay_s=float(cfg.get("jobs", {}).get("stage_delay_s", 0)))
     return JobRunner(deps, workers=int(cfg.get("jobs", {}).get("workers", 2)))

@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import errors
-from app.api import routes_documents, routes_health, routes_misc
+from app.api import routes_demo, routes_documents, routes_health, routes_misc
 from app.config import get_settings
 from app.db.session import init_db
 from app.deps import get_factory, get_runner
@@ -36,6 +36,7 @@ def create_app() -> FastAPI:
     app.include_router(routes_health.router, prefix="/api/v1")
     app.include_router(routes_documents.router, prefix="/api/v1")
     app.include_router(routes_misc.router, prefix="/api/v1")
+    app.include_router(routes_demo.router, prefix="/api/v1")
     return app
 
 

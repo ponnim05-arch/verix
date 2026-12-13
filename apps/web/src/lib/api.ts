@@ -1,4 +1,4 @@
-import type { DocumentResult, DocumentSummary, Job, OverviewMetrics, RecoveryHistory, ReportRow, ReviewDecision, ReviewEvent, ReviewItem } from "./types";
+import type { DemoFaultRequest, DocumentResult, DocumentSummary, Job, OverviewMetrics, RecoveryHistory, ReportRow, ReviewDecision, ReviewEvent, ReviewItem } from "./types";
 
 const BASE = "/api/v1";
 
@@ -39,6 +39,7 @@ export const api = {
   review: () => req<ReviewItem[]>("/review"),
   decide: (itemId: string, decision: ReviewDecision, corrected_value?: string) => req<ReviewEvent>(`/review/${itemId}/decision`, json({ decision, corrected_value })),
   undoDecision: (itemId: string) => req<{ ok: boolean }>(`/review/${itemId}/decision`, { method: "DELETE" }),
+  injectFault: (body: Partial<DemoFaultRequest> & { fault: string }) => req<DocumentSummary>("/demo/inject-fault", json(body)),
   reports: () => req<ReportRow[]>("/reports"),
   reportJsonUrl: (id: string) => `${BASE}/reports/${id}.json`,
   reportPdfUrl: (id: string) => `${BASE}/reports/${id}.pdf`,

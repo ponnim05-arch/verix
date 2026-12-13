@@ -97,7 +97,7 @@ def test_workflow_runs_every_stage_in_order_and_persists_jobs(rig: tuple[Rig, Te
     ev = r.events(doc)
     assert ev[0].type == "job_started" and ev[-1].type == "job_finished"
     order = [e.stage for e in ev if e.type == "stage_changed" and e.state == "done"]
-    assert order == ["uploaded", "ocr", "classification", "extraction", "error_detection", "source_verification", "report"]
+    assert order == ["uploaded", "ocr", "classification", "extraction", "error_detection", "source_verification", "recovery", "report"]  # recovery looked and found nothing to repair
     assert [e.id for e in ev] == sorted(e.id for e in ev)
     assert ev[-1].data == {"counts": {"verified": 14, "recovered": 0, "needs_review": 0}} and "14 of " in (ev[-1].detail or "")
     assert any(e.type == "field_extracted" and e.data and e.data["bbox"] for e in ev)
@@ -105,7 +105,8 @@ def test_workflow_runs_every_stage_in_order_and_persists_jobs(rig: tuple[Rig, Te
         job = s.scalars(select(Job)).one()
         assert job.state == "completed" and job.started_at and job.ended_at and job.error is None
         assert {st.stage for st in s.scalars(select(JobStage))} >= {"ocr", "classification", "extraction", "error_detection", "source_verification", "report"}
-    assert not [e for e in ev if e.stage == "recovery"]  # nothing needed recovery
+    assert not [e for e in ev if e.type in ("failure_detected", "recovery_started")]  # clean image: nothing failed, so nothing was attempted
+    assert [e.detail for e in ev if e.stage == "recovery" and e.state == "done"] == ["Nothing needed repair"]
 
 
 def test_failures_route_to_the_recovery_stage_and_report_honestly(tmp_path: Path) -> None:
@@ -114,7 +115,8 @@ def test_failures_route_to_the_recovery_stage_and_report_honestly(tmp_path: Path
         doc = r.upload(c)
         ev = r.events(doc)
         kinds = [(e.type, e.stage, e.state) for e in ev]
-        assert ("stage_changed", "recovery", "skipped") in kinds  # P7 fills this node; until then it says so
+        assert ("stage_changed", "recovery", "done") in kinds
+        assert not any(k[0] == "recovery_started" for k in kinds)  # a wrong total printed on a clean page is not something re-reading can fix
         assert any(e.type == "validation_result" and e.data and e.data["key"] == "total" for e in ev)
         assert any(e.type == "needs_review" and e.data and e.data["key"] == "total" for e in ev)
         assert ev[-1].type == "job_finished" and ev[-1].data["counts"]["needs_review"] == 2  # type: ignore[index]

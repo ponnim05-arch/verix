@@ -43,6 +43,14 @@ class FieldCounts(Model):
     unverified: int = 0
 
 
+class InjectedFault(Model):
+    """Ground truth for a demo or evaluation case: what was done to the document (TRD 15.2)."""
+    fault: str
+    params: dict[str, Any]
+    seed: int
+    category: str
+
+
 class DocumentSummary(Model):
     id: str
     filename: str
@@ -55,6 +63,7 @@ class DocumentSummary(Model):
     attempts_total: int
     is_sample: bool
     processing: bool = False  # a job is queued or running
+    injected_fault: InjectedFault | None = None  # set only for demo or evaluation cases made with the fault library
 
 
 # ---- 5.2 Document result -----------------------------------------------------
@@ -248,6 +257,15 @@ class Job(Model):
 class ProcessRequest(Model):
     system: Literal["A", "B", "C", "D"] | None = None
     config_overrides: dict[str, Any] | None = None
+
+
+class DemoFaultRequest(Model):
+    """Demo only. Apply a seeded fault to an uploaded document, or to a generated sample invoice when `document_id` is absent."""
+    fault: str
+    severity: Literal["low", "medium", "high"] = "medium"
+    seed: int = 7
+    params: dict[str, Any] | None = None
+    document_id: str | None = None
 
 
 class CategoryPatch(Model):

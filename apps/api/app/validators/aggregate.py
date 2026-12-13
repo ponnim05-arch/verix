@@ -49,7 +49,9 @@ def run_all(ctx: ValidationContext, verifiers: list[Verifier] | None = None) -> 
     return out
 
 
-def aggregate(results: Mapping[str, VerifierResult], cfg: ValidatorConfig) -> Verdict:
+def aggregate(results: Mapping[str, VerifierResult], cfg: ValidatorConfig, *, require_pass: tuple[str, ...] = ()) -> Verdict:
+    """`require_pass` names validators that must have actually passed (not merely not failed). Recovery uses it so a number read from a
+    degraded page is accepted only if it also adds up with the other numbers."""
     hard_failed = tuple(sorted(n for n, r in results.items() if n in HARD and r.status == "fail"))
     blocking = tuple(sorted(n for n, r in results.items() if n in cfg.blocking_soft and r.status == "fail"))
     soft_passed = tuple(sorted(n for n, r in results.items() if n not in HARD and r.status == "pass"))
@@ -58,6 +60,9 @@ def aggregate(results: Mapping[str, VerifierResult], cfg: ValidatorConfig) -> Ve
         return Verdict(False, hard_failed, blocking, soft_passed, tuple(reasons))
     if "grounding" not in results or results["grounding"].status != "pass":
         return Verdict(False, hard_failed, blocking, soft_passed, ("grounding: not checked against the source.", *reasons))
+    for name in require_pass:
+        if name not in results or results[name].status != "pass":
+            return Verdict(False, (), (), soft_passed, (f"{name}: this number could not be cross-checked against the others on a page that is hard to read.", *reasons))
     if cfg.require_independent_soft_pass and not soft_passed:
         return Verdict(False, (), (), (), ("No independent check confirmed this value.", *reasons))
     return Verdict(True, (), (), soft_passed, ())

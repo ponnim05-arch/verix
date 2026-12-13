@@ -37,6 +37,18 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
+def locate(rf: RawField | None, value: str, words: list[Word]) -> tuple[tuple[float, float, float, float] | None, float | None]:
+    """Where a value sits on the page and how confidently its words were read: the extractor's own source words when it knows them,
+    otherwise the value is aligned back to the page words. No match gives no bbox, never a guessed one."""
+    bbox = span_bbox(rf.words) if rf and rf.words else None
+    conf = sum(w.conf for w in rf.words) / len(rf.words) if rf and rf.words else None
+    if bbox is None:
+        a = align(value, words)
+        bbox = a.bbox
+        conf = sum(w.conf for w in a.words) / len(a.words) if a.words else None
+    return bbox, conf
+
+
 def get_limits() -> tuple[int, int]:
     lim = load_yaml_config().get("limits", {})
     return int(lim.get("max_file_mb", 20)) * 1024 * 1024, int(lim.get("max_pages", 20))
@@ -194,12 +206,7 @@ def stage_extract(session: Session, store: FileStore, doc_id: str, *, extractor:
         session.flush()
         if value is None:
             return
-        bbox = span_bbox(rf.words) if rf and rf.words else None
-        conf = sum(w.conf for w in rf.words) / len(rf.words) if rf and rf.words else None
-        if bbox is None:  # extractor did not know the source words (e.g. a model): align the text back to the page
-            a = align(value, words)
-            bbox = a.bbox
-            conf = sum(w.conf for w in a.words) / len(a.words) if a.words else None
+        bbox, conf = locate(rf, value, words)
         cand = Candidate(field_id=field.id, value_raw=value, value_norm=norm_value(key, value, currency), page_no=pages[0].page_no,
                          bbox=[round(x, 5) for x in bbox] if bbox else None, run_id=ex_run.id, method=f"{page_words[0].tool}+{raw.method}",
                          tool_version=page_words[0].tool_version, origin="extract",

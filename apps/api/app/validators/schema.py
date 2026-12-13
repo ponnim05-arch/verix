@@ -21,6 +21,13 @@ def number_of(fv: FieldView) -> Decimal | None:
         return None
 
 
+def well_formed_number(raw: str) -> bool:
+    """A printed number has no stray leading zeros: '00', '000' or '007' are fragments of a smeared figure, not amounts."""
+    digits = re.sub(r"(?i)(rs\.?|inr|usd|eur|gbp|[₹$€£\s-])", "", raw)
+    whole = re.split(r"[.,](?=\d{1,2}$)", digits)[0].replace(",", "").replace(".", "")
+    return not (len(whole) > 1 and whole.startswith("0"))
+
+
 class SchemaVerifier:
     name, hard = "schema", True
 
@@ -37,14 +44,14 @@ class SchemaVerifier:
         cfg, raw, k = ctx.config, f.value_raw or "", f.key
         if k in AMOUNT_KEYS:
             n = number_of(f)
-            if n is None:
+            if n is None or not well_formed_number(raw):
                 return False, "Could not be read as an amount."
             if n < 0 or n > Decimal(str(cfg.amount_max)):
                 return False, "Amount is outside the plausible range."
             return True, None
         if k == "qty":
             n = number_of(f)
-            if n is None or n <= 0:
+            if n is None or n <= 0 or not well_formed_number(raw):
                 return False, "Quantity must be a number above zero."
             return True, None
         if k == "invoice_date":
@@ -64,5 +71,9 @@ class SchemaVerifier:
         if k == "customer_gstin":
             return (True, None) if GSTIN_RE.match(raw) else (False, "Not in the 15-character GSTIN format.")
         if k in ("vendor", "customer_name", "description"):
-            return (True, None) if len(raw) <= 160 and len(re.findall(r"[A-Za-z]", raw)) >= 2 else (False, "Does not look like a name.")
+            if len(raw) > 160 or len(re.findall(r"[A-Za-z]", raw)) < 2:
+                return False, "Does not look like a name."
+            if not re.fullmatch(r"[\w .,&'/()#:+\-]+", raw):  # stray symbols such as '!' or '|' inside words are typical of a misread glyph
+                return False, "Contains characters that are unlikely in a name, so it may be misread."
+            return True, None
         return True, None

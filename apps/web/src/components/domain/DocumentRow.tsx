@@ -2,6 +2,7 @@ import { FileText } from "lucide-react";
 import { Link } from "react-router-dom";
 import { formatDate, safeFilename } from "@/lib/format";
 import type { DocumentSummary } from "@/lib/types";
+import { DocumentTags } from "./DocumentTags";
 import { StatusPill, type PillStatus } from "./StatusPill";
 
 export function documentPillStatus(d: DocumentSummary): PillStatus {
@@ -17,7 +18,7 @@ export function documentPillStatus(d: DocumentSummary): PillStatus {
 export function DocumentRowCells({ d }: { d: DocumentSummary }) {
   return (
     <>
-      <td className="px-4"><span className="flex items-center gap-3"><span className="flex h-8 w-8 items-center justify-center rounded-sm bg-sunk text-ink-500"><FileText size={16} strokeWidth={1.5} aria-hidden="true" /></span><Link to={`/documents/${d.id}/results`} className="t-body-strong hover:underline">{safeFilename(d.filename)}</Link></span></td>
+      <td className="px-4"><span className="flex items-center gap-3"><span className="flex h-8 w-8 items-center justify-center rounded-sm bg-sunk text-ink-500"><FileText size={16} strokeWidth={1.5} aria-hidden="true" /></span><Link to={`/documents/${d.id}/results`} className="t-body-strong hover:underline">{safeFilename(d.filename)}</Link><DocumentTags d={d} /></span></td>
       <td className="px-4 capitalize text-text-2">{d.category}</td>
       <td className="px-4"><StatusPill status={documentPillStatus(d)} /></td>
       <td className="num px-4 text-text-2">{d.counts.fields} fields · {d.counts.needs_review} to review</td>

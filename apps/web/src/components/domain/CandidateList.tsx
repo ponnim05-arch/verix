@@ -4,6 +4,7 @@ import type { Candidate } from "@/lib/types";
 export function originLabel(o: string): string {
   if (o === "initial_extraction") return "First reading";
   if (o === "reviewer") return "Entered by reviewer";
+  if (o.startsWith("att_")) return "Recovery reading";
   return `Recovery ${o}`;
 }
 

@@ -16,7 +16,13 @@ from langgraph.graph import END, START, StateGraph
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.config import load_yaml_config
 from app.db.models import Candidate, Document, Field
+from app.healing.actions import OcrFactory
+from app.healing.budgets import Budget
+from app.healing.detector import DetectorConfig
+from app.healing.loop import HealDeps, heal
+from app.healing.policy import RecoveryPolicy, RulePolicy
 from app.processing.extract import Extractor
 from app.processing.ocr_base import OCREngine
 from app.providers.llm_base import LLMProvider
@@ -38,6 +44,10 @@ class WorkflowDeps:
     validator_cfg: ValidatorConfig
     timeout_s: float = 120.0
     stage_delay_s: float = 0.0  # demo pacing so stages are visible; 0 in production and tests
+    ocr_factory: OcrFactory | None = None  # builds a differently configured engine for recovery action R2
+    detector_cfg: DetectorConfig | None = None
+    heal_cfg: dict[str, Any] | None = None  # the `healing` configuration section; read from the config file when None
+    policy: RecoveryPolicy | None = None
 
 
 class WorkState(TypedDict, total=False):
@@ -125,14 +135,36 @@ def build_graph(deps: WorkflowDeps) -> Any:
     def needs_recovery(state: WorkState) -> str:
         if state.get("error"):
             return "end"
+        if state.get("system", "C") == "A":
+            return "skip"  # System A: no healing
         with deps.factory() as s:
-            held = s.scalar(select(Field.id).where(Field.document_id == state["document_id"], Field.status == "needs_review").limit(1))
-        return "recovery" if held and state.get("system", "C") != "A" else "report"
+            held = s.scalar(select(Field.id).where(Field.document_id == state["document_id"], Field.status.in_(("needs_review", "unresolved"))).limit(1))
+        return "recovery" if held else "skip"
 
-    def recovery(state: WorkState) -> WorkState:
-        e = em(state)
-        e.stage("recovery", "skipped", "Recovery arrives with the agent")
+    def skip_recovery(state: WorkState) -> WorkState:
+        why = "Recovery is off for this run" if state.get("system", "C") == "A" else "Nothing needed repair"
+        em(state).stage("recovery", "skipped", why)
         return {}
+
+    def recovery_body(s: Session, st: WorkState, e: Emitter) -> tuple[str, dict[str, Any]]:
+        heal_cfg = deps.heal_cfg if deps.heal_cfg is not None else dict(load_yaml_config().get("healing", {}))
+        hd = HealDeps(store=deps.store, ocr=deps.ocr, ocr_alt=deps.ocr_alt, ocr_factory=deps.ocr_factory, extractor=deps.extractor, provider=deps.provider,
+                      validator_cfg=deps.validator_cfg, detector_cfg=deps.detector_cfg or DetectorConfig.from_config(), policy=deps.policy or RulePolicy(),
+                      heal_cfg=heal_cfg)
+
+        def emit(type_: str, detail: str, data: dict[str, Any] | None) -> None:
+            e.emit(type_, stage="recovery", detail=detail, data=data)
+
+        rep = heal(s, hd, st["document_id"], emit=emit, budget=Budget.from_config({"healing": heal_cfg}, deadline=st["deadline"]))
+        for f in s.scalars(select(Field).where(Field.document_id == st["document_id"], Field.status == "recovered").order_by(Field.id)):
+            if f.row_no is None:
+                e.emit("verification_result", stage="recovery", detail=f.label, data={"key": f.key, "status": "recovered"})
+        if not rep.failures and not rep.attempts:
+            return "Nothing needed repair", {}
+        bits = [f"{rep.recovered} repaired"] if rep.recovered else []
+        if rep.needs_review:
+            bits.append(f"{rep.needs_review} still need review")
+        return (", ".join(bits) or "No field could be repaired"), {}
 
     def report(state: WorkState) -> WorkState:
         if state.get("error"):
@@ -153,12 +185,14 @@ def build_graph(deps: WorkflowDeps) -> Any:
     g.add_node("extract", stage_node("extraction", "Extracting fields", extract))
     g.add_node("validate", stage_node("error_detection", "Checking totals and formats", validate))
     g.add_node("source_verify", stage_node("source_verification", "Checking values against the page", source_verify))
-    g.add_node("recovery", recovery)
+    g.add_node("recovery", stage_node("recovery", "Diagnosing and repairing failed fields", recovery_body))
+    g.add_node("skip_recovery", skip_recovery)
     g.add_node("report", report)
     g.add_edge(START, "ingest")
     for a, b in [("ingest", "parse_ocr"), ("parse_ocr", "classify"), ("classify", "extract"), ("extract", "validate"), ("validate", "source_verify")]:
         g.add_edge(a, b)
-    g.add_conditional_edges("source_verify", needs_recovery, {"recovery": "recovery", "report": "report", "end": END})
+    g.add_conditional_edges("source_verify", needs_recovery, {"recovery": "recovery", "skip": "skip_recovery", "end": END})
     g.add_edge("recovery", "report")
+    g.add_edge("skip_recovery", "report")
     g.add_edge("report", END)
     return g.compile()

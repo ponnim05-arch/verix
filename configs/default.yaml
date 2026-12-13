@@ -6,11 +6,15 @@ healing:
   document_timeout_s: 120
   document_cost_cap_usd: 0.25
   blind_retry_n: 2
+  vlm_enabled: false          # R3 needs a real vision provider; off until one is configured
+  actions:
+    R1: {deblur_sigmas: [2.0, 3.0, 4.0], deblur_nsr: 0.003, clahe: true, deskew: true, upscale: 1.0}
+    R2: {evidence: {psm: 4, preprocess: enhance}, verify: {psm: 11, preprocess: null}}
 validators:
   arithmetic_tolerance: 0.01
   grounding_min_ratio: 0.88
   grounding_margin: 0.01          # bbox expansion (normalised) when collecting words inside the cited region
-  crossengine_min_ratio: 0.88
+  crossengine_min_ratio: 1.0          # exact agreement after normalisation; a one-letter disagreement between readings is a disagreement
   crossengine_margin: 0.03
   legibility_min_conf: 0.75       # placeholder: tune on the dev split only; min OCR word confidence for a value to be gate-eligible
   require_independent_soft_pass: true
@@ -22,12 +26,19 @@ validators:
   gst_slabs_percent: [0, 0.25, 3, 5, 12, 18, 28]
   gst_rate_tolerance_pp: 0.2
 ocr: {psm: 6, secondary_psm: 6, secondary_preprocess: enhance}
-detector:
-  blur_threshold: 100.0     # placeholders: tune on dev split only
+detector:                      # placeholders from synthetic fixtures; re-tune on the dev split only (ASSUMPTIONS A10)
+  blur_threshold: 0.25         # blur_score = Laplacian variance / pixel variance on a 1000 px wide copy; below this is blurry
+  contrast_min: 15.0
+  noise_max: 8.0
+  skew_deg_max: 1.0
+  text_height_min_px: 12.0
   ocr_conf_min: 0.80
+  low_conf_fraction_max: 0.25
+  disagreement_max: 0.30
   garbage_char_ratio_max: 0.15
 sse: {heartbeat_s: 5, poll_interval_s: 0.25, max_stream_s: 900}
 jobs: {workers: 2, stage_delay_s: 0}
 limits: {max_file_mb: 20, max_pages: 20}
 privacy: {block_hosted_for_private_docs: true}
 demo: {enable_fault_injection: true, rate_limit_per_hour: 30}
+review: {reviewer: Local reviewer}

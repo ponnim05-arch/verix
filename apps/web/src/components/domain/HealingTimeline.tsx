@@ -20,7 +20,7 @@ function cause(a: RecoveryAttempt): string {
   if (!a.failure) return "";
   const s = a.failure.signals;
   const bits: string[] = [];
-  if (typeof s["blur_score"] === "number") bits.push(`blur ${Math.round(s["blur_score"])}`);
+  if (typeof s["blur_score"] === "number") bits.push(`sharpness ${s["blur_score"].toFixed(2)}`);
   if (typeof s["ocr_conf"] === "number") bits.push(`text confidence ${s["ocr_conf"].toFixed(2)}`);
   if (typeof s["garbage_ratio"] === "number") bits.push(`garbled text ${Math.round(s["garbage_ratio"] * 100)}%`);
   return `Cause: ${CAUSES[a.failure.category] ?? a.failure.category}${bits.length ? ` (${bits.join(", ")})` : ""}`;

@@ -4,7 +4,7 @@ from __future__ import annotations
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.db.models import Candidate, Document, Field, Job, RecoveryAttempt, ReviewEvent, ReviewItem, ValidationResult
+from app.db.models import Candidate, Document, Failure, Field, Job, RecoveryAttempt, ReviewEvent, ReviewItem, ValidationResult
 from app.schemas import contract as C
 
 
@@ -45,6 +45,7 @@ def summarize(session: Session, doc: Document) -> C.DocumentSummary:
     return C.DocumentSummary(id=doc.id, filename=doc.filename, category=doc.category, category_source=doc.category_source,
                              status=document_status(counts), page_count=doc.page_count, uploaded_at=iso(doc.uploaded_at), counts=counts,
                              attempts_total=attempts, is_sample=doc.is_sample,
+                             injected_fault=C.InjectedFault(**doc.injected_fault) if doc.injected_fault else None,
                              processing=session.scalar(select(Job.id).where(Job.document_id == doc.id, Job.state.in_(("queued", "running"))).limit(1)) is not None)
 
 
@@ -54,6 +55,8 @@ def _field(session: Session, f: Field) -> C.ExtractedField:
     attempts = session.scalars(select(RecoveryAttempt.id).where(RecoveryAttempt.field_id == f.id).order_by(RecoveryAttempt.attempt_no)).all()
     review = session.execute(select(ReviewEvent).join(ReviewItem, ReviewItem.id == ReviewEvent.review_item_id)
                              .where(ReviewItem.field_id == f.id).order_by(ReviewEvent.id.desc())).scalars().first()
+    if review is not None and review.decision == "undo":
+        review = None  # the latest decision was taken back
     validators: list[C.ValidatorResult] = []
     if cur:
         latest: dict[str, ValidationResult] = {}
@@ -114,3 +117,44 @@ def review_items(session: Session) -> list[C.ReviewItem]:
                                 page_width=page.width if page else None, page_height=page.height if page else None,
                                 candidates=ef.candidates, failed_attempts=failed))
     return sorted(out, key=lambda r: -r.risk)
+
+
+def field_key(f: Field) -> str:
+    """The key the screens use for a field: header fields by name, line-item cells as `li<row>.<cell>`."""
+    return f.key if f.row_no is None else f"li{f.row_no}.{f.key}"
+
+
+def _snapshot(session: Session, candidate_id: int | None) -> C.ValueSnapshot | None:
+    if candidate_id is None:
+        return None
+    cand = session.get(Candidate, candidate_id)
+    if cand is None:
+        return None
+    latest: dict[str, ValidationResult] = {}
+    for v in session.scalars(select(ValidationResult).where(ValidationResult.candidate_id == candidate_id).order_by(ValidationResult.id)):
+        if v.validator != "gate":
+            latest[v.validator] = v
+    return C.ValueSnapshot(value_raw=cand.value_raw, validators=[C.ValidatorResult(name=v.validator, status=v.status, detail=v.detail) for v in latest.values()])
+
+
+def build_recovery(session: Session, doc: Document) -> C.RecoveryHistory:
+    """Every attempt, failed ones included (FR-NI-3), and what is still unresolved or held for review, with all readings."""
+    fields = {f.id: f for f in session.scalars(select(Field).where(Field.document_id == doc.id))}
+    attempts: list[C.RecoveryAttempt] = []
+    rows = session.scalars(select(RecoveryAttempt).where(RecoveryAttempt.field_id.in_(list(fields))).order_by(RecoveryAttempt.started_at, RecoveryAttempt.attempt_no)).all() if fields else []
+    for a in rows:
+        failure = session.get(Failure, a.failure_id)
+        attempts.append(C.RecoveryAttempt(
+            id=a.id, field_key=field_key(fields[a.field_id]),
+            failure=C.Failure(category=failure.category, signals=failure.signals, detector=failure.detector) if failure else None,
+            action=a.action, params=a.params, policy=a.policy, before=_snapshot(session, a.before_candidate_id), after=_snapshot(session, a.produced_candidate_id),
+            outcome=a.outcome, cost_usd=a.cost_usd, latency_ms=a.latency_ms, started_at=iso(a.started_at), ended_at=iso(a.ended_at) if a.ended_at else None))
+    unresolved: list[C.UnresolvedEntry] = []
+    for f in sorted(fields.values(), key=lambda x: (x.row_no is not None, x.row_no or 0, x.id)):
+        if f.status not in ("needs_review", "unresolved"):
+            continue
+        values = list(dict.fromkeys(c.value_raw for c in session.scalars(select(Candidate).where(Candidate.field_id == f.id).order_by(Candidate.id)) if c.value_raw))
+        reason = f.unresolved_reason if f.status == "unresolved" else session.scalar(select(ReviewItem.reason).where(ReviewItem.field_id == f.id).order_by(ReviewItem.created_at.desc()).limit(1))
+        unresolved.append(C.UnresolvedEntry(field_key=field_key(f), reason=reason or "", candidates=values))
+    errors = session.scalar(select(func.count(func.distinct(Failure.field_id))).where(Failure.document_id == doc.id)) or 0
+    return C.RecoveryHistory(document_id=doc.id, attempts=attempts, unresolved=unresolved, errors_detected=errors)

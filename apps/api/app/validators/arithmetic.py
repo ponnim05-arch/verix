@@ -26,7 +26,7 @@ class ArithmeticVerifier:
         for r in sorted(rows):
             c = rows[r]
             q, u, a = (number_of(c[k]) if k in c else None for k in ("qty", "unit_price", "amount"))
-            if q is not None and u is not None and a is not None:
+            if q is not None and u is not None and a is not None and not (q * u == 0 and a == 0):  # 0 = 0 supports nothing
                 row_ids = (c["qty"].field_id, c["unit_price"].field_id, c["amount"].field_id)
                 eqs.append(Equation(f"item {r}: {q} × {u} = {q * u:.2f}, amount reads {a}", row_ids, abs(q * u - a) <= tol))
             amounts.append(number_of(c["amount"]) if "amount" in c else None)

@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import load_yaml_config
-from app.db.models import Document, Field, Page
+from app.db.models import Document, Page
 from app.deps import get_db, get_runner, get_store
 from app.errors import ApiError, NotFound
 from app.processing.ingest import inspect_upload
@@ -113,7 +113,4 @@ def get_result(document_id: str, db: Db) -> C.DocumentResult:
 
 @router.get("/{document_id}/recovery", response_model=C.RecoveryHistory)
 def get_recovery(document_id: str, db: Db) -> C.RecoveryHistory:
-    doc = _doc(db, document_id)
-    unresolved = [C.UnresolvedEntry(field_key=f.key, reason=f.unresolved_reason or "", candidates=[])
-                  for f in db.scalars(select(Field).where(Field.document_id == doc.id, Field.status == "unresolved"))]
-    return C.RecoveryHistory(document_id=doc.id, attempts=[], unresolved=unresolved, errors_detected=0)
+    return results.build_recovery(db, _doc(db, document_id))

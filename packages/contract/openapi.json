@@ -118,6 +118,59 @@
         "title": "CategoryPatch",
         "type": "object"
       },
+      "DemoFaultRequest": {
+        "additionalProperties": false,
+        "description": "Demo only. Apply a seeded fault to an uploaded document, or to a generated sample invoice when `document_id` is absent.",
+        "properties": {
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "fault": {
+            "title": "Fault",
+            "type": "string"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Params"
+          },
+          "seed": {
+            "default": 7,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "severity": {
+            "default": "medium",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fault"
+        ],
+        "title": "DemoFaultRequest",
+        "type": "object"
+      },
       "DocumentResult": {
         "additionalProperties": false,
         "properties": {
@@ -189,6 +242,16 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "injected_fault": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InjectedFault"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "is_sample": {
             "title": "Is Sample",
@@ -497,6 +560,37 @@
           "dependencies"
         ],
         "title": "Health",
+        "type": "object"
+      },
+      "InjectedFault": {
+        "additionalProperties": false,
+        "description": "Ground truth for a demo or evaluation case: what was done to the document (TRD 15.2).",
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "fault": {
+            "title": "Fault",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fault",
+          "params",
+          "seed",
+          "category"
+        ],
+        "title": "InjectedFault",
         "type": "object"
       },
       "Job": {
@@ -1448,6 +1542,47 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/demo/inject-fault": {
+      "post": {
+        "operationId": "inject_fault_api_v1_demo_inject_fault_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoFaultRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Inject Fault",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
     "/api/v1/documents": {
       "get": {
         "operationId": "list_documents_api_v1_documents_get",
@@ -2121,6 +2256,50 @@
       }
     },
     "/api/v1/review/{item_id}/decision": {
+      "delete": {
+        "operationId": "undo_review_decision_api_v1_review__item_id__decision_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "title": "Response Undo Review Decision Api V1 Review  Item Id  Decision Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Undo Review Decision",
+        "tags": [
+          "review"
+        ]
+      },
       "post": {
         "operationId": "review_decision_api_v1_review__item_id__decision_post",
         "parameters": [
@@ -2145,7 +2324,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
