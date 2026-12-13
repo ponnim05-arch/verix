@@ -33,7 +33,7 @@ def test_counts_for_a_gate_system(doc: list[dict[str, Any]]) -> None:
     c = case_counts(doc, system="C", fault=FAULT_F1, latency_s=2.0, cost_usd=0.0)
     expect = {"outputs": 4, "tp": 3, "fp": 1, "fn": 2, "accepted": 3, "accepted_correct": 2, "silent": 1, "correct": 3, "correct_not_accepted": 1, "total_has": 1,
               "total_match": 1, "failures": 3, "fail_docs": 1, "fail_docs_flagged": 1, "job_errors": 0, "failures_flagged": 2, "valid_first": 2, "valid_first_flagged": 1, "first_verified": 2, "first_verified_wrong": 1,
-              "diag_total": 2, "diag_correct": 2, "attempted": 3, "attempted_success": 1, "recovered": 1, "recovered_correct": 1, "verified": 2, "verified_correct": 1,
+              "diag_total": 2, "diag_correct": 2, "attempted": 2, "attempted_success": 1, "recovered": 1, "recovered_correct": 1, "verified": 2, "verified_correct": 1,
               "case_silent": 1, "cases": 1, "latency_s": 2.0}
     for k, v in expect.items():
         assert c[k] == v, k
@@ -42,7 +42,7 @@ def test_counts_for_a_gate_system(doc: list[dict[str, Any]]) -> None:
 def test_every_metric_matches_the_hand_calculation(doc: list[dict[str, Any]]) -> None:
     s = add_counts([case_counts(doc, system="C", fault=FAULT_F1, latency_s=2.0, cost_usd=0.0)])
     want = {"silent_failure_rate": 1 / 4, "silent_among_accepted": 1 / 3, "field_f1": 6 / 9, "field_precision": 3 / 4, "field_recall": 3 / 5, "total_exact_match": 1.0,
-            "detection_recall": 2 / 3, "detection_recall_doc": 1.0, "false_alarm_first_pass": 1 / 2, "false_alarm_final": 1 / 3, "diagnosis_accuracy": 1.0, "recovery_success_rate": 1 / 3,
+            "detection_recall": 2 / 3, "detection_recall_doc": 1.0, "false_alarm_first_pass": 1 / 2, "false_alarm_final": 1 / 3, "diagnosis_accuracy": 1.0, "recovery_success_rate": 1 / 2,
             "verified_recovery_precision": 1.0, "verified_precision": 1 / 2, "coverage": 3 / 4, "accepted_accuracy": 2 / 3, "latency_per_doc_s": 2.0}
     for m, v in want.items():
         got = value(m, s)

@@ -31,7 +31,7 @@ Line-item rows are matched to printed rows by content, so one dropped row does n
 | Detection recall (slots) | faulted documents: slots whose first reading was wrong or missing and that the first-pass gate did not verify / slots whose first reading was wrong or missing |
 | False-alarm rate | first pass: correct first readings the gate did not verify / correct first readings. Final: correct outputs not accepted / correct outputs |
 | Diagnosis accuracy | C only: first diagnosis of a failing slot equals the injected fault category / diagnosed failing slots |
-| Recovery success rate | slots with at least one recovery attempt and a printed value, that end correct and accepted / such slots |
+| Recovery success rate | slots whose first reading was wrong or missing (the page prints a value) and that had at least one recovery attempt, that end correct and accepted / such slots. A slot that was already right and merely flagged is not a recovery. |
 | **Verified-recovery precision** | C only: `recovered` slots that are correct / `recovered` slots |
 | Cost, latency | recovery cost per document (USD; 0 while no model is called); wall-clock seconds per document, and the difference from A |
 | Risk-coverage | accuracy of the top-k outputs ranked by extraction confidence, against k / outputs; a second curve for C starts with the gate's accepted outputs |

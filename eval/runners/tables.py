@@ -11,14 +11,15 @@ LABELS = {
     "coverage": "Coverage (accepted / outputs)", "accepted_accuracy": "Accuracy of accepted outputs", "detection_recall_doc": "Detection recall (documents)", "detection_recall": "Detection recall (slots; dropped rows are invisible)",
     "false_alarm_first_pass": "False-alarm rate (first pass)", "false_alarm_final": "False-alarm rate (final)", "diagnosis_accuracy": "Diagnosis accuracy",
     "recovery_success_rate": "Recovery success rate", "verified_recovery_precision": "**Verified-recovery precision**", "verified_precision": "First-pass verified precision",
-    "cost_per_doc_usd": "Cost per document (USD)", "latency_per_doc_s": "Latency per document (s)",
+    "cost_per_doc_usd": "Cost per document (USD)", "latency_per_doc_s": "Latency per document (s)", "recovery_s_per_doc": "Time in recovery per document (s)",
+    "resolved_per_recovery_s": "Failures resolved per recovery second",
 }
 
 
 def fmt(metric: str, x: float | None) -> str:
     if x is None:
         return "n/a"
-    return f"{100 * x:.1f}%" if metric in PERCENT else (f"{x:.3f}" if metric == "field_f1" else f"{x:.2f}")
+    return f"{100 * x:.1f}%" if metric in PERCENT else (f"{x:.3f}" if metric in ("field_f1", "resolved_per_recovery_s") else f"{x:.2f}")
 
 
 def cell(metric: str, d: dict[str, Any]) -> str:

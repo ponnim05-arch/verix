@@ -29,7 +29,7 @@ from eval.runners.tables import render_tables
 REPO = Path(__file__).resolve().parents[2]
 RESULTS_DIR = REPO / "eval" / "results"
 # The pilot may only touch `dev` (thresholds are tuned there); reported numbers only come from `test` (PRD 11.3).
-ALLOWED_SPLIT = {"pilot": "dev", "full": "test"}
+ALLOWED_SPLIT = {"pilot": "dev", "full": "test", "ablation": "test"}
 
 
 def _git(*args: str) -> str:
@@ -73,8 +73,8 @@ def _work(args: tuple[Case, tuple[str, ...]]) -> dict[str, Any]:
     png, fault_rec = page_for(case)  # raises DatasetDriftError when this machine renders a different page than the manifest recorded
     out: dict[str, Any] = {"case_id": case.case_id, "split": case.split, "fault": case.fault, "fault_params": (fault_rec or {}).get("params"), "systems": {}}
     for s in systems:
-        r = run_system(png, s, case.truth, filename=f"{case.case_id}.png")
-        out["systems"][s] = {"records": r["records"], "latency_s": round(r["latency_s"], 3), "cost_usd": r["cost_usd"], "recovery_runs": r["recovery_runs"], "error": r["error"]}
+        r = run_system(png, s, case.truth, filename=f"{case.case_id}.png", seed=int(sha256(case.case_id.encode())[:8], 16))
+        out["systems"][s] = {"records": r["records"], "latency_s": round(r["latency_s"], 3), "cost_usd": r["cost_usd"], "recovery_runs": r["recovery_runs"], "recovery_s": r["recovery_s"], "error": r["error"]}
     return out
 
 
@@ -121,7 +121,7 @@ def run_eval(kind: str, *, dataset: str = "synth-v1", n_clean: int | None = None
                                        "sha256": sha256(canonical_json(cfg).encode()), "healing": cfg.get("healing"), "detector": cfg.get("detector"), "validators": cfg.get("validators")},
         "models": {"provider": cfg.get("provider"), "extractor": "rules (RuleExtractor)", "vlm_enabled": bool(cfg.get("healing", {}).get("vlm_enabled")),
                    "note": "No language model is called in this run: extraction is rule-based and the vision action is off, so model cost is 0."},
-        "learned_models": learned_model_hashes() if "D" in systems else None,
+        "learned_models": learned_model_hashes() if any(x in systems for x in ("D", "D_diag", "D_pol")) else None,
         "tools": tool_versions(),
         "dataset": {"name": dataset, "dataset_hash": manifest_ds["dataset_hash"], "generator": manifest_ds["generator"], "synthetic": manifest_ds["synthetic"], "split": split,
                     "n_cases": len(cases), "n_clean": sum(1 for c in cases if not c.faulted), "n_faulted": sum(1 for c in cases if c.faulted)},

@@ -1,5 +1,5 @@
 PY := . .venv/bin/activate &&
-.PHONY: up down check check-api check-web contract e2e shots eval-pilot eval-full figures setup episodes learn
+.PHONY: up down check check-api check-web contract e2e shots eval-pilot eval-full eval-ablation figures setup episodes learn
 
 setup:
 	python3 -m venv .venv && $(PY) pip install -e "apps/api[dev]" && cd apps/web && npm ci
@@ -34,6 +34,9 @@ eval-pilot:
 
 eval-full:
 	$(PY) cd apps/api && PYTHONPATH=../.. python -m eval.runners.full
+
+eval-ablation:
+	$(PY) cd apps/api && PYTHONPATH=../.. python -m eval.runners.ablation
 
 figures:
 	$(PY) cd apps/api && PYTHONPATH=../.. python -m eval.runners.figures

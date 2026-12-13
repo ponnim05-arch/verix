@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
-from eval.metrics.definitions import ALL_METRICS, GATE_ONLY, case_counts, risk_coverage, value
+from eval.metrics.definitions import ALL_METRICS, GATE_ONLY, case_counts, is_gate_system, risk_coverage, value
 from eval.metrics.stats import (
     bootstrap_difference,
     bootstrap_indices,
@@ -14,8 +14,7 @@ from eval.metrics.stats import (
     wilcoxon_signed_rank,
 )
 
-PAIRS = (("A", "C"), ("B", "C"), ("A", "B"), ("C", "D"))  # (first, second): differences are second minus first
-GATE_SYSTEMS = ("C", "D")
+PAIRS = (("A", "C"), ("B", "C"), ("A", "B"), ("C", "D"), ("C_random", "C"), ("D_diag", "D"), ("D_pol", "D"), ("C", "D_diag"), ("C", "D_pol"))  # (first, second): differences are second minus first
 
 
 def subsets(cases: Sequence[Mapping[str, Any]]) -> dict[str, list[int]]:
@@ -32,7 +31,7 @@ def subsets(cases: Sequence[Mapping[str, Any]]) -> dict[str, list[int]]:
 
 def counts_by_system(cases: Sequence[Mapping[str, Any]], systems: Sequence[str]) -> dict[str, list[dict[str, float]]]:
     return {s: [case_counts(c["systems"][s]["records"], system=s, fault=c["fault"], latency_s=c["systems"][s]["latency_s"],
-                            cost_usd=c["systems"][s]["cost_usd"], error=c["systems"][s]["error"]) for c in cases] for s in systems}
+                            cost_usd=c["systems"][s]["cost_usd"], error=c["systems"][s]["error"], recovery_s=c["systems"][s].get("recovery_s", 0.0)) for c in cases] for s in systems}
 
 
 def _case_f1(r: Mapping[str, float]) -> float | None:
@@ -101,9 +100,9 @@ def analyse(cases: Sequence[Mapping[str, Any]], systems: Sequence[str], *, resam
         table: dict[str, Any] = {"n_cases": len(ids), "systems": {}}
         for s in systems:
             rows = [cnt[s][i] for i in ids]
-            m: dict[str, Any] = dict(bootstrap_metrics(rows, [x for x in ALL_METRICS if s in GATE_SYSTEMS or x not in GATE_ONLY], idx=idx, resamples=resamples, seed=seed))
+            m: dict[str, Any] = dict(bootstrap_metrics(rows, [x for x in ALL_METRICS if is_gate_system(s) or x not in GATE_ONLY], idx=idx, resamples=resamples, seed=seed))
             for metric in ALL_METRICS:
-                if metric in GATE_ONLY and s not in GATE_SYSTEMS:
+                if metric in GATE_ONLY and not is_gate_system(s):
                     m[metric] = {"estimate": None, "lo": None, "hi": None, "n": float(len(rows)), "note": "not applicable: the validators only log for this system"}
             sums: dict[str, float] = {}
             for r in rows:
@@ -118,6 +117,6 @@ def analyse(cases: Sequence[Mapping[str, Any]], systems: Sequence[str], *, resam
     for s in systems:
         recs = [r for c in cases for r in c["systems"][s]["records"]]
         out["risk_coverage"][s] = {"ranked_by": "extraction confidence", "points": downsample(risk_coverage(recs, gate_first=False))}
-        if s in GATE_SYSTEMS:
+        if is_gate_system(s):
             out["risk_coverage"][s + "_gate_first"] = {"ranked_by": "gate verdict, then extraction confidence", "points": downsample(risk_coverage(recs, gate_first=True))}
     return out

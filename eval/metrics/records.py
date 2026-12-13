@@ -114,4 +114,8 @@ def field_records(session: Session, doc_id: str, system: str, truth: dict[str, A
 def doc_observations(session: Session, doc_id: str) -> dict[str, Any]:
     cost = session.scalar(select(func.coalesce(func.sum(RecoveryAttempt.cost_usd), 0.0)).join(Field, Field.id == RecoveryAttempt.field_id).where(Field.document_id == doc_id))
     runs = session.scalar(select(func.count(func.distinct(RecoveryAttempt.started_at))).join(Field, Field.id == RecoveryAttempt.field_id).where(Field.document_id == doc_id))
-    return {"cost_usd": float(cost or 0.0), "recovery_runs": int(runs or 0)}
+    # time in recovery: one run serves several fields, so each distinct run (action and start time) is counted once
+    seen: dict[Any, float] = {}
+    for a in session.scalars(select(RecoveryAttempt).join(Field, Field.id == RecoveryAttempt.field_id).where(Field.document_id == doc_id)):
+        seen[(a.action, a.started_at)] = (a.latency_ms or 0) / 1000
+    return {"cost_usd": float(cost or 0.0), "recovery_runs": int(runs or 0), "recovery_s": round(sum(seen.values()), 4)}

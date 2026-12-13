@@ -20,7 +20,7 @@ COUNT_KEYS = (
     "failures", "failures_flagged", "fail_docs", "fail_docs_flagged", "job_errors", "valid_first", "valid_first_flagged", "first_verified", "first_verified_wrong",
     "diag_total", "diag_correct", "diag_on_clean",
     "attempted", "attempted_success", "recovered", "recovered_correct", "verified", "verified_correct",
-    "latency_s", "cost_usd", "case_silent",
+    "latency_s", "recovery_s", "cost_usd", "case_silent",
 )
 
 # name -> (numerator, denominator). F1 is the only metric that is not a plain ratio and is handled in `value`.
@@ -41,10 +41,12 @@ RATIOS: dict[str, tuple[str, str]] = {
     "accepted_accuracy": ("accepted_correct", "accepted"),
     "cost_per_doc_usd": ("cost_usd", "cases"),
     "latency_per_doc_s": ("latency_s", "cases"),
+    "recovery_s_per_doc": ("recovery_s", "cases"),
+    "resolved_per_recovery_s": ("attempted_success", "recovery_s"),  # H2's "per unit cost": no model is called, so cost is the time spent recovering
 }
 RATIOS.pop("first_pass_verified_precision")
 HIGHER_IS_BETTER = {"field_f1", "field_precision", "field_recall", "total_exact_match", "detection_recall", "detection_recall_doc", "diagnosis_accuracy", "recovery_success_rate",
-                    "verified_recovery_precision", "coverage", "accepted_accuracy"}
+                    "verified_recovery_precision", "coverage", "accepted_accuracy", "resolved_per_recovery_s"}
 
 
 def _slot_flags(rec: Mapping[str, Any]) -> tuple[bool, bool]:
@@ -52,12 +54,20 @@ def _slot_flags(rec: Mapping[str, Any]) -> tuple[bool, bool]:
     return out, out and rec["value"] == rec["truth"]
 
 
+BASELINES = ("A", "B")  # the validators only log for these; every other system (C, D and the ablation variants) lets the gate decide
+
+
+def is_gate_system(system: str) -> bool:
+    return system not in BASELINES
+
+
 def case_counts(records: Sequence[Mapping[str, Any]], *, system: str, fault: Mapping[str, Any] | None, latency_s: float, cost_usd: float,
-                error: str | None = None) -> dict[str, float]:
+                error: str | None = None, recovery_s: float = 0.0) -> dict[str, float]:
     """Per-case sums. `fault` is the injected-fault record (None for a clean case); only its category is used."""
     c = dict.fromkeys(COUNT_KEYS, 0.0)
     c["cases"], c["latency_s"], c["cost_usd"], c["job_errors"] = 1.0, latency_s, cost_usd, float(error is not None)
-    gate_system = system in ("C", "D")
+    c["recovery_s"] = recovery_s
+    gate_system = is_gate_system(system)
     for r in records:
         t, o = r["truth"], r["value"]
         output, correct = _slot_flags(r)
@@ -96,7 +106,7 @@ def case_counts(records: Sequence[Mapping[str, Any]], *, system: str, fault: Map
         if r["first_status"] == "verified":
             c["first_verified"] += 1
             c["first_verified_wrong"] += first_wrong
-        if r["attempts"] and t is not None:
+        if r["attempts"] and t is not None and (first_wrong or fv is None):  # a recoverable failure: the first reading was wrong or missing, and recovery was tried
             c["attempted"] += 1
             c["attempted_success"] += correct and r["accepted"]
         if gate_system and r["status"] == "recovered":
@@ -137,7 +147,7 @@ def value(name: str, s: Mapping[str, float]) -> float | None:
 
 ALL_METRICS = ("field_f1", "field_precision", "field_recall", "total_exact_match", "silent_failure_rate", "silent_among_accepted", "coverage",
                "accepted_accuracy", "detection_recall_doc", "detection_recall", "false_alarm_first_pass", "false_alarm_final", "diagnosis_accuracy", "recovery_success_rate",
-               "verified_recovery_precision", "verified_precision", "cost_per_doc_usd", "latency_per_doc_s")
+               "verified_recovery_precision", "verified_precision", "cost_per_doc_usd", "latency_per_doc_s", "recovery_s_per_doc", "resolved_per_recovery_s")
 # metrics that exist only for systems whose gate decides acceptance; for A and B they are reported as not applicable
 GATE_ONLY = {"diagnosis_accuracy", "verified_recovery_precision", "verified_precision"}
 
