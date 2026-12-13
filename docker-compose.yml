@@ -9,6 +9,7 @@ services:
       VERIX_DATABASE_URL: postgresql+psycopg://verix:verix@db:5432/verix
       VERIX_STORAGE_DIR: /data/storage
       VERIX_CORS_ORIGINS: http://localhost:5173
+      OMP_THREAD_LIMIT: "1"
     volumes: [filedata:/data/storage]
     depends_on: [db]
     ports: ["8000:8000"]
