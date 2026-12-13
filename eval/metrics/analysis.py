@@ -14,7 +14,7 @@ from eval.metrics.stats import (
     wilcoxon_signed_rank,
 )
 
-PAIRS = (("A", "C"), ("B", "C"), ("A", "B"))  # (first, second): differences are second minus first
+PAIRS = (("A", "C"), ("B", "C"), ("A", "B"), ("C", "D"))  # (first, second): differences are second minus first
 GATE_SYSTEMS = ("C", "D")
 
 
@@ -114,7 +114,7 @@ def analyse(cases: Sequence[Mapping[str, Any]], systems: Sequence[str], *, resam
         out["subsets"][name] = table
     for name in ("all", "faulted"):
         if name in subs:
-            out["comparisons"][name] = comparisons(cnt, subs[name], resamples=resamples, seed=seed, pairs=PAIRS)
+            out["comparisons"][name] = comparisons(cnt, subs[name], resamples=resamples, seed=seed, pairs=tuple(p for p in PAIRS if all(x in systems for x in p)))
     for s in systems:
         recs = [r for c in cases for r in c["systems"][s]["records"]]
         out["risk_coverage"][s] = {"ranked_by": "extraction confidence", "points": downsample(risk_coverage(recs, gate_first=False))}

@@ -97,6 +97,7 @@ def field_records(session: Session, doc_id: str, system: str, truth: dict[str, A
                                                                                        ValidationResult.status == "pass").limit(1)))
         attempts = list(session.scalars(select(RecoveryAttempt).where(RecoveryAttempt.field_id == f.id).order_by(RecoveryAttempt.attempt_no)))
         rec |= {
+            "ref": f.key if f.row_no is None else f"r{f.row_no}.{f.key}",  # the extracted field's own identity (the slot is the printed row it was matched to)
             "first_value": canon(f.key, first.value_raw if first else None),
             "first_status": "verified" if first_gate else ("unresolved" if first is None else "needs_review"),  # the gate's verdict on the first reading
             "value": canon(f.key, shown.value_raw if shown else None),

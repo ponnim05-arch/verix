@@ -1,5 +1,5 @@
 PY := . .venv/bin/activate &&
-.PHONY: up down check check-api check-web contract e2e shots eval-pilot eval-full figures setup
+.PHONY: up down check check-api check-web contract e2e shots eval-pilot eval-full figures setup episodes learn
 
 setup:
 	python3 -m venv .venv && $(PY) pip install -e "apps/api[dev]" && cd apps/web && npm ci
@@ -37,3 +37,9 @@ eval-full:
 
 figures:
 	$(PY) cd apps/api && PYTHONPATH=../.. python -m eval.runners.figures
+
+episodes:  # recovery episodes on the train and dev splits (never test) for the System D models
+	$(PY) cd apps/api && PYTHONPATH=../.. python -m eval.learning.episodes --split train && PYTHONPATH=../.. python -m eval.learning.episodes --split dev
+
+learn:  # train the diagnosis classifier and the bandit policy on train; check on dev; writes eval/models/
+	$(PY) cd apps/api && PYTHONPATH=../.. python -m eval.learning.learn

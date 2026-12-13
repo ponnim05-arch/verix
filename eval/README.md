@@ -47,3 +47,6 @@ Implemented in `eval/metrics/stats.py` and tested against published values.
 - The pilot runs only on `dev` and the full run only on `test`; thresholds are tuned on `dev` and never on `test`.
 - A run saves the commit (and a hash of any uncommitted diff), the config hash, tool versions, seeds, the dataset hash and an outcome hash that excludes wall-clock time.
 - Latency is measured under parallel workers and is noisy; read it as an order of magnitude.
+
+## System D: learned diagnosis and policy (P9, optional)
+`make episodes` logs recovery episodes on the train and dev splits (never test); `make learn` trains the diagnosis classifier and the LinUCB policy on train, checks them on the dev log, and writes `eval/models/*.json` plus a report in `eval/results/learn-*`. `make eval-pilot` with `--systems A,B,C,D` then runs D end to end through the same harness, gate and metrics as the others. The design, the labels and the limits are in `docs/ASSUMPTIONS.md` A13. A saved run manifest lists the hashes of the model files it used. Training labels and rewards use the ground truth; inference never does.

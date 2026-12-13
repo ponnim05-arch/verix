@@ -1,0 +1,31 @@
+{
+ "actions": [
+  "R1_preprocess_reocr",
+  "R2_alt_ocr_engine"
+ ],
+ "config_sha256": "9c45ee88450bc6177be9a825773c205b8fd3bfd9cdb58a5629bbd7d0bbe40c78",
+ "dataset": {
+  "dataset_hash": "558eb51b27ce6e7e7df302137331721b78934adc6a7ae9f836de4e8e65ea8806",
+  "n_cases": 320,
+  "name": "synth-v1",
+  "split": "train"
+ },
+ "episodes_sha256": "dd33214c099fe25e1510a57aae83f81d4074091e4b3f9df5f4f1ac33463e7648",
+ "git": {
+  "branch": "claude/busy-ritchie-dekn71",
+  "commit": "7a8a33bf4c9229f1593040239bf9ed46cfe77df9",
+  "diff_sha256": "ebafb8b392af5e3e7c0c85292f8ee15b6bddf9b4e55ef108964499759368bdf4",
+  "dirty": true
+ },
+ "kind": "episodes",
+ "labels": {
+  "F1": 681,
+  "F5": 634,
+  "NONE": 91
+ },
+ "n_fields": 1406,
+ "note": "Labels use the ground truth and exist only to train and check the learned components. Synthetic data, F1 faults only.",
+ "run_id": "episodes-train-20261213T134615Z-dd33214c",
+ "started_at": "2026-12-13T13:46:15.243741+00:00",
+ "wall_seconds": 1088.5
+}

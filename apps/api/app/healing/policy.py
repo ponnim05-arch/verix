@@ -60,3 +60,16 @@ class BlindRetryPolicy:
 
     def update(self, ctx: PolicyContext, choice: ActionChoice, reward: float) -> None:
         return None
+
+
+class ForcedPolicy:
+    """Always the same action. Used only to log what each action would have achieved on a training document (P9 episodes)."""
+
+    def __init__(self, action_id: str) -> None:
+        self.ACTION, self.name = action_id, f"forced:{action_id}"
+
+    def select(self, ctx: PolicyContext) -> ActionChoice | None:
+        return ActionChoice(self.ACTION) if self.ACTION in ctx.available and self.ACTION not in ctx.failed_actions else None
+
+    def update(self, ctx: PolicyContext, choice: ActionChoice, reward: float) -> None:
+        return None

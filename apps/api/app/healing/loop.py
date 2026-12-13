@@ -53,6 +53,8 @@ class HealDeps:
     policy: RecoveryPolicy
     heal_cfg: dict[str, Any] = field(default_factory=dict)  # the `healing` section of the configuration
     diagnose: bool = True  # False for System B: failures are retried without being explained (TRD 8.3)
+    diagnoser: Callable[[Signals, DetectorConfig], Diagnosis] | None = None  # System D: a trained classifier in place of the rules (TRD 8.3)
+    on_diagnosis: Callable[[dict[str, Any]], None] | None = None  # episode logging for training (P9); never set in the product
 
 
 @dataclass
@@ -183,7 +185,12 @@ def heal(session: Session, deps: HealDeps, doc_id: str, *, emit: Emit, budget: B
         # diagnose and choose
         plan: dict[str, list[tuple[str, Signals, Diagnosis]]] = defaultdict(list)
         sigs = {fid: signals_for(fid) for fid in live}
-        diags = {fid: (diagnose(sigs[fid], deps.detector_cfg) if deps.diagnose else Diagnosis("NONE", "off", ("Diagnosis is off for this system.",))) for fid in live}
+        diagnoser = deps.diagnoser or diagnose
+        diags = {fid: (diagnoser(sigs[fid], deps.detector_cfg) if deps.diagnose else Diagnosis("NONE", "off", ("Diagnosis is off for this system.",))) for fid in live}
+        if deps.on_diagnosis is not None:
+            for fid in live:
+                deps.on_diagnosis({"key": by_id[fid].key, "row_no": by_id[fid].row_no, "attempt_index": state[fid].attempts, "signals": sigs[fid],
+                                   "rules": diagnose(sigs[fid], deps.detector_cfg), "diagnosed": diags[fid]})
         explained = next((d for d in diags.values() if d.category in ("F1", "F2", "F3", "F4")), None)
         for fid in live:  # a number that fails to add up beside a value being repaired is repaired with it
             if diags[fid].category == "NONE" and "arithmetic" in sigs[fid].failed_validators and explained is not None:
@@ -299,7 +306,8 @@ def _run_group(session: Session, deps: HealDeps, env: ActionEnv, budget: Budget,
             session.add(failure)
             session.flush()
         session.add(RecoveryAttempt(id=attempt_ids[fid], failure_id=failure.id, field_id=fid, attempt_no=st.attempts, action=action.id,
-                                    params=(result.params if result else {}), policy=deps.policy.name, policy_context={"category": diag.category, "reasons": list(diag.reasons)},
+                                    params=(result.params if result else {}), policy=deps.policy.name, policy_context={"category": diag.category, "reasons": list(diag.reasons),
+                                                                                   **getattr(deps.policy, "decisions", {}).get((f.key, f.row_no), {})},
                                     produced_candidate_id=produced.id if produced else None, before_candidate_id=before.id if before else None,
                                     outcome=outcome, cost_usd=(result.cost_usd / max(len(items), 1)) if result else 0.0, latency_ms=latency,
                                     started_at=started, ended_at=_now()))

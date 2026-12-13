@@ -20,7 +20,8 @@ from app.config import load_yaml_config
 from app.db.models import Candidate, Document, Field
 from app.healing.actions import OcrFactory
 from app.healing.budgets import Budget
-from app.healing.detector import DetectorConfig
+from app.healing.detector import DetectorConfig, Diagnosis
+from app.healing.features import Signals
 from app.healing.loop import HealDeps, heal
 from app.healing.policy import BlindRetryPolicy, RecoveryPolicy, RulePolicy
 from app.processing.extract import Extractor
@@ -48,6 +49,9 @@ class WorkflowDeps:
     detector_cfg: DetectorConfig | None = None
     heal_cfg: dict[str, Any] | None = None  # the `healing` configuration section; read from the config file when None
     policy: RecoveryPolicy | None = None
+    diagnoser: Callable[[Signals, DetectorConfig], Diagnosis] | None = None  # System D only: trained diagnosis in place of the rules
+    on_diagnosis: Callable[[dict[str, Any]], None] | None = None  # P9 episode logging
+    diagnose: bool = True  # False only for episode logging, where every held field is retried so each action's outcome can be recorded
 
 
 class WorkState(TypedDict, total=False):
@@ -151,7 +155,8 @@ def build_graph(deps: WorkflowDeps) -> Any:
         blind = st.get("system", "C") == "B"  # System B: no diagnosis, same-step retries, same attempt budget as C (TRD 8.3)
         hd = HealDeps(store=deps.store, ocr=deps.ocr, ocr_alt=deps.ocr_alt, ocr_factory=deps.ocr_factory, extractor=deps.extractor, provider=deps.provider,
                       validator_cfg=deps.validator_cfg, detector_cfg=deps.detector_cfg or DetectorConfig.from_config(),
-                      policy=BlindRetryPolicy() if blind else (deps.policy or RulePolicy()), heal_cfg=heal_cfg, diagnose=not blind)
+                      policy=BlindRetryPolicy() if blind else (deps.policy or RulePolicy()), heal_cfg=heal_cfg, diagnose=deps.diagnose and not blind,
+                      diagnoser=None if blind else deps.diagnoser, on_diagnosis=deps.on_diagnosis)
 
         def emit(type_: str, detail: str, data: dict[str, Any] | None) -> None:
             e.emit(type_, stage="recovery", detail=detail, data=data)

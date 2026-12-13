@@ -1,0 +1,155 @@
+{
+ "caveats": [
+  "Synthetic invoices rendered from a generator; faults cover category F1 only. Results do not describe real documents.",
+  "Latency is wall-clock time under parallel workers, so it is noisy and excluded from `outcome_sha256`.",
+  "This is a pilot on the dev split: use it to debug the harness, not as a result."
+ ],
+ "config": {
+  "detector": {
+   "blur_threshold": 0.25,
+   "contrast_min": 15.0,
+   "disagreement_max": 0.3,
+   "garbage_char_ratio_max": 0.15,
+   "low_conf_fraction_max": 0.25,
+   "noise_max": 8.0,
+   "ocr_conf_min": 0.8,
+   "skew_deg_max": 1.0,
+   "text_height_min_px": 12.0
+  },
+  "healing": {
+   "actions": {
+    "R1": {
+     "clahe": true,
+     "deblur_nsr": 0.003,
+     "deblur_sigmas": [
+      2.0,
+      3.0,
+      4.0
+     ],
+     "deskew": true,
+     "upscale": 1.0
+    },
+    "R2": {
+     "evidence": {
+      "preprocess": "enhance",
+      "psm": 4
+     },
+     "verify": {
+      "preprocess": null,
+      "psm": 11
+     }
+    }
+   },
+   "blind_retry_n": 2,
+   "document_cost_cap_usd": 0.25,
+   "document_timeout_s": 120,
+   "max_retries_per_document": 6,
+   "max_retries_per_field": 2,
+   "system": "C",
+   "vlm_enabled": false
+  },
+  "path": "configs/default.yaml",
+  "sha256": "9c45ee88450bc6177be9a825773c205b8fd3bfd9cdb58a5629bbd7d0bbe40c78",
+  "validators": {
+   "amount_max": 100000000000,
+   "arithmetic_tolerance": 0.01,
+   "blocking_soft": [
+    "crossengine",
+    "gstin"
+   ],
+   "crossengine_margin": 0.03,
+   "crossengine_min_ratio": 1.0,
+   "date_max_future_days": 366,
+   "date_min_year": 1990,
+   "edge_margin": 0.002,
+   "grounding_margin": 0.01,
+   "grounding_min_ratio": 0.88,
+   "gst_rate_tolerance_pp": 0.2,
+   "gst_slabs_percent": [
+    0,
+    0.25,
+    3,
+    5,
+    12,
+    18,
+    28
+   ],
+   "legibility_min_conf": 0.75,
+   "optional": {
+    "gst_consistency": true,
+    "gstin": true
+   },
+   "require_independent_soft_pass": true
+  }
+ },
+ "dataset": {
+  "dataset_hash": "558eb51b27ce6e7e7df302137331721b78934adc6a7ae9f836de4e8e65ea8806",
+  "generator": "synth-invoice-1",
+  "n_cases": 152,
+  "n_clean": 80,
+  "n_faulted": 72,
+  "name": "synth-v1",
+  "split": "dev",
+  "synthetic": true
+ },
+ "files": {
+  "cases.jsonl": "1d8405ddea5ea656d65b8467d1e5dc1df003d244931eb7570454cfc0340a16a6",
+  "metrics.json": "805dd2b3b4d82450ff0f38e7615676ab1cbaecd6e4463c4ead2c4817d5c1abd8",
+  "tables.md": "b17b02bffefbc0748b473569055c100e7bcbf62cffe9ec59bb5b1b43d1ea2324"
+ },
+ "git": {
+  "branch": "claude/busy-ritchie-dekn71",
+  "commit": "7a8a33bf4c9229f1593040239bf9ed46cfe77df9",
+  "diff_sha256": "88bae7017259420cba5b2eee449c73f05786e6414662131dd2e9fa77a964f5ea",
+  "dirty": true
+ },
+ "kind": "pilot",
+ "learned_models": {
+  "diagnosis": "9bbfaaefdf4a9b717cf183a93cb5b9ea84380e4893ae575120a517e282ae784e",
+  "policy": "c2fa079828351eb36835a1a8427ac2f656a1404fdf3e1018b10563913a8b5a14"
+ },
+ "models": {
+  "extractor": "rules (RuleExtractor)",
+  "note": "No language model is called in this run: extraction is rule-based and the vision action is off, so model cost is 0.",
+  "provider": {
+   "cache": true,
+   "model": "",
+   "name": "fake",
+   "seed": 7,
+   "temperature": 0.0
+  },
+  "vlm_enabled": false
+ },
+ "outcome_sha256": "938f935c1d01bc59abba22ee736305e4733f2f9f14471421d1647767890d8539",
+ "repetitions": 1,
+ "repetitions_note": "OCR, extraction and validation are deterministic and no model is called, so repeated runs add nothing. Repetitions are required once a non-deterministic provider is used.",
+ "run_id": "pilot-20261213T141329Z-938f935c",
+ "seeds": {
+  "bootstrap": 20260101,
+  "dataset": 20260101,
+  "fault_seeds": "per case, in cases.jsonl via the dataset manifest"
+ },
+ "started_at": "2026-12-13T14:13:29.955258+00:00",
+ "stats": {
+  "bootstrap_resamples": 10000,
+  "interval": "95% percentile, resampling documents",
+  "tests": "McNemar exact, Wilcoxon signed-rank, Holm per subset"
+ },
+ "systems": [
+  "A",
+  "B",
+  "C",
+  "D"
+ ],
+ "tools": {
+  "cpus": "4",
+  "numpy": "2.5.5",
+  "ocr_primary": "tesseract 5.3.4",
+  "ocr_secondary": "tesseract_alt 5.3.4",
+  "opencv": "5.1.0",
+  "pillow": "13.0.0",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+  "python": "3.13.18"
+ },
+ "wall_seconds": 1010.6
+}

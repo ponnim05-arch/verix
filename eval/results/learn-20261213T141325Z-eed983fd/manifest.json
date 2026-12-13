@@ -1,0 +1,102 @@
+{
+ "actions": [
+  "R1_preprocess_reocr",
+  "R2_alt_ocr_engine"
+ ],
+ "caveats": [
+  "Synthetic data; F1 image faults only, so the classifier separates degraded pages from clean ones and absent fields. F2 to F4 are untested.",
+  "Two actions (R1, R2) can run in this setup, so the policy can only reorder them or decline to retry."
+ ],
+ "config": {
+  "healing_max_retries_per_field": 2,
+  "learning": {
+   "bandit": {
+    "alpha": 0.0,
+    "passes": 20,
+    "reward": {
+     "cost_per_usd": 5.0,
+     "latency_per_s": 0.02,
+     "success": 1.0,
+     "wrong_accepted": -2.0
+    },
+    "ridge": 1.0,
+    "seed": 20260101,
+    "train_alpha": 0.5
+   },
+   "diagnosis_model": "diagnosis-v1.json",
+   "forest": {
+    "max_depth": 6,
+    "min_samples_leaf": 5,
+    "n_estimators": 50,
+    "seed": 20260101
+   },
+   "min_confidence": 0.5,
+   "model_dir": "eval/models",
+   "policy_model": "bandit-v1.json"
+  },
+  "sha256": "9c45ee88450bc6177be9a825773c205b8fd3bfd9cdb58a5629bbd7d0bbe40c78"
+ },
+ "context_features": [
+  "bias",
+  "cat_F1",
+  "cat_F2",
+  "cat_F3",
+  "cat_F4",
+  "cat_F5",
+  "cat_NONE",
+  "blur_score",
+  "skew_abs",
+  "contrast",
+  "noise",
+  "ocr_conf",
+  "text_layer",
+  "attempt_index"
+ ],
+ "dev_episodes": {
+  "fields": 690,
+  "run": "episodes-dev-20261213T140425Z-e2b2d593",
+  "sha256": "e2b2d593987ed32f3a3c4e818e8dacd6664d4d22610aaa8df5183dd913f9b454"
+ },
+ "features": [
+  "blur_score",
+  "skew_abs",
+  "contrast",
+  "noise",
+  "ocr_conf",
+  "ocr_min_conf",
+  "low_conf_fraction",
+  "crossengine_agreement",
+  "text_height_px",
+  "chars_per_page",
+  "garbage_ratio",
+  "grounding_score",
+  "attempt_index",
+  "text_layer",
+  "missing_required",
+  "tool_error",
+  "fail_schema",
+  "fail_arithmetic",
+  "fail_grounding",
+  "fail_legibility",
+  "fail_crossengine"
+ ],
+ "git": {
+  "branch": "claude/busy-ritchie-dekn71",
+  "commit": "7a8a33bf4c9229f1593040239bf9ed46cfe77df9",
+  "diff_sha256": "ebafb8b392af5e3e7c0c85292f8ee15b6bddf9b4e55ef108964499759368bdf4",
+  "dirty": true
+ },
+ "kind": "learn",
+ "models": {
+  "bandit-v1.json": "c2fa079828351eb36835a1a8427ac2f656a1404fdf3e1018b10563913a8b5a14",
+  "diagnosis-v1.json": "9bbfaaefdf4a9b717cf183a93cb5b9ea84380e4893ae575120a517e282ae784e"
+ },
+ "run_id": "learn-20261213T141325Z-eed983fd",
+ "started_at": "2026-12-13T14:13:25.366869+00:00",
+ "train_episodes": {
+  "fields": 1406,
+  "run": "episodes-train-20261213T134615Z-dd33214c",
+  "sha256": "dd33214c099fe25e1510a57aae83f81d4074091e4b3f9df5f4f1ac33463e7648"
+ },
+ "wall_seconds": 5.0
+}

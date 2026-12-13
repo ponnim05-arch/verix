@@ -21,7 +21,7 @@ from eval.runners.harness import RESULTS_DIR  # noqa: E402
 
 INK, INK2, INK3, LINE = "#0b1b33", "#2a3b55", "#5b6b82", "#e3e7ed"
 STYLE = {"A": {"color": "#7f8ca0", "marker": "s", "name": "A  single pass"}, "B": {"color": "#9a5b00", "marker": "^", "name": "B  blind retry"},
-         "C": {"color": "#2457e6", "marker": "o", "name": "C  VERIX"}}
+         "C": {"color": "#2457e6", "marker": "o", "name": "C  VERIX"}, "D": {"color": "#0b7a6b", "marker": "D", "name": "D  VERIX, learned"}}
 
 
 def _setup() -> None:
@@ -86,8 +86,8 @@ def fig_risk_coverage(m: dict[str, Any], man: dict[str, Any], out: Path) -> None
         gate = key.endswith("_gate_first")
         st = STYLE[s]
         # A is drawn widest and underneath: when A and B accept the same outputs their curves coincide and the wider one must stay visible.
-        lw = {"A": 4.2, "B": 2.4, "C": 2.2}[s]
-        ax.plot([p[0] for p in pts], [p[1] for p in pts], color=st["color"], lw=lw, ls="--" if gate else "-", zorder={"A": 1, "B": 2, "C": 3}[s],
+        lw = {"A": 4.2, "B": 2.4, "C": 2.2, "D": 1.6}[s]
+        ax.plot([p[0] for p in pts], [p[1] for p in pts], color=st["color"], lw=lw, ls="--" if gate else "-", zorder={"A": 1, "B": 2, "C": 3, "D": 4}[s],
                 label=f"{st['name']}" + (" (gate's accepts first)" if gate else ""))
     ax.set_xlabel("Coverage: share of outputs accepted without review")
     ax.set_ylabel("Accuracy of the accepted outputs")

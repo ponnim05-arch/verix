@@ -43,3 +43,16 @@ limits: {max_file_mb: 20, max_pages: 20}
 privacy: {block_hosted_for_private_docs: true}
 demo: {enable_fault_injection: true, rate_limit_per_hour: 30}
 review: {reviewer: Local reviewer}
+learning:                       # System D (optional, P9). Trained offline on the train split; every value below is a placeholder to tune on dev only
+  model_dir: eval/models
+  diagnosis_model: diagnosis-v1.json
+  policy_model: bandit-v1.json
+  min_confidence: 0.5           # below this the classifier names no cause (like the rules' NONE)
+  forest: {n_estimators: 50, max_depth: 6, min_samples_leaf: 5, seed: 20260101}
+  bandit:
+    alpha: 0.0                  # exploration bonus at inference: 0 = pick the best-scoring arm
+    train_alpha: 0.5            # exploration while replaying the training log
+    ridge: 1.0
+    passes: 20
+    seed: 20260101
+    reward: {success: 1.0, wrong_accepted: -2.0, latency_per_s: 0.02, cost_per_usd: 5.0}

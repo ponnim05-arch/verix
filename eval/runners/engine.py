@@ -7,10 +7,11 @@ from __future__ import annotations
 
 import tempfile
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import Session, sessionmaker
 
 from app import deps
 from app.config import load_yaml_config
@@ -24,7 +25,8 @@ from app.workflow.graph import WorkflowDeps
 from app.workflow.runner import JobRunner, create_job
 from eval.metrics.records import doc_observations, field_records
 
-SYSTEMS = ("A", "B", "C")
+SYSTEMS = ("A", "B", "C")  # D (learned diagnosis and policy, P9) is opt-in: pass systems=("A", "B", "C", "D") once the models are trained
+ALL_SYSTEMS = (*SYSTEMS, "D")
 
 
 def check_fairness(cfg: dict[str, Any]) -> None:
@@ -41,9 +43,26 @@ def build_deps(factory: sessionmaker[Any], store: LocalFileStore, cfg: dict[str,
                         timeout_s=float(h.get("document_timeout_s", 120)))
 
 
-def run_system(png: bytes, system: str, truth: dict[str, Any], *, filename: str = "case.png") -> dict[str, Any]:
-    """Process one page under `system`; returns per-field records, document observations and the job outcome."""
-    if system not in SYSTEMS:
+_LEARNED: Any = None
+
+
+def learned_parts() -> tuple[Any, Any]:
+    """The saved System D models, loaded once per process. Each run gets its own policy object so decision logs never leak between documents."""
+    global _LEARNED
+    if _LEARNED is None:
+        from app.healing.learned import load_learned
+        _LEARNED = load_learned()
+    diagnoser, template = _LEARNED
+    from app.healing.learned import BanditPolicy
+    return diagnoser, BanditPolicy(template.bandit, template.scale)
+
+
+def run_system(png: bytes, system: str, truth: dict[str, Any], *, filename: str = "case.png", configure: Callable[[WorkflowDeps], None] | None = None,
+               inspect: Callable[[Session, str], Any] | None = None) -> dict[str, Any]:
+    """Process one page under `system`; returns per-field records, document observations and the job outcome.
+
+    `configure` may change the workflow dependencies (episode logging); `inspect` reads the database before it is discarded."""
+    if system not in ALL_SYSTEMS:
         raise ValueError(f"Unknown system: {system}")
     cfg = load_yaml_config()
     engine = make_engine("sqlite://")
@@ -51,7 +70,12 @@ def run_system(png: bytes, system: str, truth: dict[str, Any], *, filename: str 
     factory = sessionmaker(engine, expire_on_commit=False)
     with tempfile.TemporaryDirectory() as tmp:
         store = LocalFileStore(Path(tmp))
-        runner = JobRunner(build_deps(factory, store, cfg), inline=True)
+        wd = build_deps(factory, store, cfg)
+        if system == "D":
+            wd.diagnoser, wd.policy = learned_parts()
+        if configure is not None:
+            configure(wd)
+        runner = JobRunner(wd, inline=True)
         with factory() as s:
             doc = ingest_document(s, store, png, filename)
             s.commit()
@@ -68,5 +92,6 @@ def run_system(png: bytes, system: str, truth: dict[str, Any], *, filename: str 
             error = j.error if j else "job missing"
             recs = field_records(s, doc_id, system, truth)
             obs = doc_observations(s, doc_id)
+            extra = inspect(s, doc_id) if inspect is not None else None
     engine.dispose()
-    return {"system": system, "records": recs, "latency_s": latency, "error": error, **obs}
+    return {"system": system, "records": recs, "latency_s": latency, "error": error, "extra": extra, **obs}

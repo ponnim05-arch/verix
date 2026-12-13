@@ -23,7 +23,7 @@ from typing import Any
 
 from eval.datasets.build import Case, canonical_json, cases_of, load_manifest, page_for, sha256
 from eval.metrics.analysis import analyse
-from eval.runners.engine import SYSTEMS, check_fairness, run_system
+from eval.runners.engine import ALL_SYSTEMS, SYSTEMS, check_fairness, run_system
 from eval.runners.tables import render_tables
 
 REPO = Path(__file__).resolve().parents[2]
@@ -57,6 +57,13 @@ def tool_versions() -> dict[str, str]:
             "numpy": numpy.__version__, "pillow": PIL.__version__, "opencv": cv2.__version__, "cpus": str(os.cpu_count())}
 
 
+def learned_model_hashes() -> dict[str, str]:
+    """System D's saved models by hash, so a run says exactly which trained components it used."""
+    from app.healing.learned import learning_config, model_dir
+    cfg = learning_config()
+    return {n: sha256((model_dir() / str(cfg[k])).read_bytes()) for k, n in (("diagnosis_model", "diagnosis"), ("policy_model", "policy"))}
+
+
 def _init_worker() -> None:
     os.environ["OMP_THREAD_LIMIT"] = "1"  # one Tesseract thread per worker: parallelism comes from documents, not threads
 
@@ -86,6 +93,8 @@ def run_eval(kind: str, *, dataset: str = "synth-v1", n_clean: int | None = None
         raise ValueError(f"`{kind}` runs only on the `{ALLOWED_SPLIT[kind]}` split. Thresholds are tuned on dev and numbers are reported on test, never the other way round.")
     cfg = load_yaml_config()
     check_fairness(cfg)
+    if unknown := [x for x in systems if x not in ALL_SYSTEMS]:
+        raise ValueError(f"Unknown systems: {unknown}")
     manifest_ds = load_manifest(dataset)
     cases = cases_of(manifest_ds, split, n_clean=n_clean, n_faulted=n_faulted)
     if not cases:
@@ -112,6 +121,7 @@ def run_eval(kind: str, *, dataset: str = "synth-v1", n_clean: int | None = None
                                        "sha256": sha256(canonical_json(cfg).encode()), "healing": cfg.get("healing"), "detector": cfg.get("detector"), "validators": cfg.get("validators")},
         "models": {"provider": cfg.get("provider"), "extractor": "rules (RuleExtractor)", "vlm_enabled": bool(cfg.get("healing", {}).get("vlm_enabled")),
                    "note": "No language model is called in this run: extraction is rule-based and the vision action is off, so model cost is 0."},
+        "learned_models": learned_model_hashes() if "D" in systems else None,
         "tools": tool_versions(),
         "dataset": {"name": dataset, "dataset_hash": manifest_ds["dataset_hash"], "generator": manifest_ds["generator"], "synthetic": manifest_ds["synthetic"], "split": split,
                     "n_cases": len(cases), "n_clean": sum(1 for c in cases if not c.faulted), "n_faulted": sum(1 for c in cases if c.faulted)},
