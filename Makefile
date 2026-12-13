@@ -1,0 +1,39 @@
+PY := . .venv/bin/activate &&
+.PHONY: up down check check-api check-web contract e2e shots eval-pilot eval-full figures setup
+
+setup:
+	python3 -m venv .venv && $(PY) pip install -e "apps/api[dev]" && cd apps/web && npm ci
+
+up:
+	docker compose up --build
+
+down:
+	docker compose down
+
+check: check-api check-web
+
+check-api:
+	$(PY) cd apps/api && ruff check . && mypy app && pytest -q
+
+check-web:
+	cd apps/web && npm run typecheck && npm run lint && npm test
+
+contract:
+	$(PY) cd apps/api && python -m app.contract_export
+	cd apps/web && npx openapi-typescript ../../packages/contract/openapi.json -o ../../packages/contract/types.ts
+	@git diff --exit-code packages/contract || (echo "Contract drift: commit regenerated files" && exit 1)
+
+e2e:
+	cd apps/web && npm run e2e
+
+shots:
+	cd apps/web && npx playwright test tests/e2e/shots.spec.ts --trace off
+
+eval-pilot:
+	$(PY) cd apps/api && python -m eval.runners.pilot
+
+eval-full:
+	$(PY) cd apps/api && python -m eval.runners.full
+
+figures:
+	$(PY) cd apps/api && python -m eval.runners.figures

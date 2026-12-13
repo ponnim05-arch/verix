@@ -1,0 +1,19 @@
+provider: {name: fake, model: "", temperature: 0.0, seed: 7, cache: true}
+healing:
+  system: C
+  max_retries_per_field: 2
+  max_retries_per_document: 6
+  document_timeout_s: 120
+  document_cost_cap_usd: 0.25
+  blind_retry_n: 2
+validators:
+  arithmetic_tolerance: 0.01
+  grounding_min_ratio: 0.88
+  require_independent_soft_pass: true
+detector:
+  blur_threshold: 100.0     # placeholders: tune on dev split only
+  ocr_conf_min: 0.80
+  garbage_char_ratio_max: 0.15
+limits: {max_file_mb: 20, max_pages: 20}
+privacy: {block_hosted_for_private_docs: true}
+demo: {enable_fault_injection: true, rate_limit_per_hour: 30}

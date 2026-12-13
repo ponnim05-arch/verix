@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_USER: verix, POSTGRES_PASSWORD: verix, POSTGRES_DB: verix}
+    volumes: [dbdata:/var/lib/postgresql/data]
+  api:
+    build: {context: ., dockerfile: apps/api/Dockerfile}
+    environment:
+      VERIX_DATABASE_URL: postgresql+psycopg://verix:verix@db:5432/verix
+      VERIX_STORAGE_DIR: /data/storage
+      VERIX_CORS_ORIGINS: http://localhost:5173
+    volumes: [filedata:/data/storage]
+    depends_on: [db]
+    ports: ["8000:8000"]
+  web:
+    build: {context: apps/web}
+    environment: {VITE_API_PROXY: "http://api:8000"}
+    depends_on: [api]
+    ports: ["5173:5173"]
+volumes: {dbdata: {}, filedata: {}}

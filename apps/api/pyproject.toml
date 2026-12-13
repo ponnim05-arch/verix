@@ -1,0 +1,32 @@
+[project]
+name = "verix-api"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi", "uvicorn[standard]", "sqlalchemy>=2", "alembic", "pydantic>=2", "pydantic-settings",
+  "python-multipart", "structlog", "httpx", "pyyaml", "pillow", "numpy", "opencv-python-headless",
+  "pymupdf", "pdfplumber", "rapidfuzz", "langgraph", "sse-starlette",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "hypothesis", "ruff", "mypy"]
+ocr = ["paddleocr", "pytesseract"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true
+exclude = ["tests/"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
