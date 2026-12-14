@@ -80,12 +80,12 @@ test("review: decision is attributed, never labelled verified, and can be undone
   await expect(page.getByTestId("review-decided")).toHaveCount(0);
 });
 
-test("reports: JSON download carries Sample data in the filename; PDF explains mock limitation", async ({ page }) => {
+test("reports: JSON and PDF downloads both carry Sample data in the filename", async ({ page }) => {
   await page.goto("/reports");
   const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "JSON" }).first().click()]);
   expect(dl.suggestedFilename()).toContain("SAMPLE-DATA");
-  await page.getByRole("button", { name: "PDF" }).first().click();
-  await expect(page.getByText(/PDF reports need the live backend/)).toBeVisible();
+  const [pdf] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "PDF" }).first().click()]);
+  expect(pdf.suggestedFilename()).toMatch(/SAMPLE-DATA\.pdf$/);
 });
 
 for (const [name, path] of [["overview", "/"], ["upload", "/upload"], ["library", "/documents"], ["results", "/documents/doc_8f21/results"], ["recovery", "/documents/doc_8f21/recovery"], ["review", "/review"], ["reports", "/reports"], ["design", "/design"]] as const) {
