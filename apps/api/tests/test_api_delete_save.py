@@ -123,3 +123,11 @@ def test_download_filename_cannot_break_the_header(env: tuple[TestClient, sessio
         s.commit()
     cd = c.get(f"/api/v1/documents/{doc_id}/file").headers["content-disposition"]
     assert cd.startswith('attachment; filename="ab_.png"') and "filename*=UTF-8''ab%C3%A9.png" in cd
+
+
+def test_page_image_with_missing_file_is_a_clean_404(env: tuple[TestClient, sessionmaker[Session], LocalFileStore]) -> None:
+    c, _, store = env
+    doc_id, _ = _upload(c)
+    store.delete_prefix(f"documents/{doc_id}/")
+    r = c.get(f"/api/v1/documents/{doc_id}/pages/1/image")
+    assert r.status_code == 404 and r.json()["error"]["code"] == "not_found"

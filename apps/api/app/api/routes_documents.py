@@ -90,7 +90,11 @@ def page_image(document_id: str, page_no: int, db: Db, store: Annotated[FileStor
     page = db.scalar(select(Page).where(Page.document_id == document_id, Page.page_no == page_no))
     if page is None:
         raise NotFound("This page")
-    return Response(store.get(page.image_path), media_type="image/png", headers={"Cache-Control": "private, max-age=3600"})
+    try:
+        data = store.get(page.image_path)
+    except FileNotFoundError as exc:
+        raise NotFound("This page") from exc
+    return Response(data, media_type="image/png", headers={"Cache-Control": "private, max-age=3600"})
 
 
 @router.post("/{document_id}/process", response_model=C.Job, status_code=202)

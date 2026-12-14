@@ -142,3 +142,58 @@ def test_append_only_guard_still_blocks_orm_delete(env: tuple[Session, LocalFile
     db.delete(cand)
     with pytest.raises(AppendOnlyViolation):
         db.commit()
+
+
+class FailsOnNth(LocalFileStore):
+    """Fails on its nth delete_prefix call and works otherwise."""
+
+    def __init__(self, root: Path, nth: int) -> None:
+        super().__init__(root)
+        self.nth, self.calls = nth, 0
+
+    def delete_prefix(self, prefix: str) -> int:
+        self.calls += 1
+        if self.calls == self.nth:
+            raise StorageError("boom")
+        return super().delete_prefix(prefix)
+
+
+def test_clear_all_failing_midway_reports_progress_and_never_leaves_a_row_without_its_file(env: tuple[Session, LocalFileStore]) -> None:
+    db, store = env
+    docs = [_make_doc(db, store) for _ in range(3)]
+    flaky = FailsOnNth(store.root, nth=2)
+    with pytest.raises(ApiError) as e:
+        erasure.delete_all(db, flaky)
+    assert e.value.status == 502 and "1 of 3" in e.value.message and "nothing was deleted" not in e.value.message
+    left = [d for d in docs if db.get(Document, d.id) is not None]
+    assert len(left) == 2 and db.scalars(select(DeletionTombstone)).all().__len__() == 1
+    assert all(store.exists(d.storage_path) for d in left)  # every document still listed still has its file
+    assert erasure.delete_all(db, store) == 2  # retrying finishes the job
+
+
+def test_erasure_locks_out_a_job_started_while_files_are_being_removed(tmp_path: Path) -> None:
+    from sqlalchemy import create_engine, text
+    from sqlalchemy.exc import OperationalError
+
+    url = f"sqlite:///{tmp_path / 'race.db'}"
+    engine = make_engine(url)
+    Base.metadata.create_all(engine)
+    db, store = sessionmaker(engine, expire_on_commit=False)(), LocalFileStore(tmp_path / "store")
+    doc = _make_doc(db, store)
+    other = sessionmaker(create_engine(url, connect_args={"timeout": 0.2}), expire_on_commit=False)()
+    outcome: list[str] = []
+
+    class StartsAJobDuringDelete(LocalFileStore):
+        def delete_prefix(self, prefix: str) -> int:
+            try:
+                from app.workflow.runner import create_job
+                create_job(other, doc.id)
+                outcome.append("job created")
+            except (OperationalError, KeyError):
+                other.rollback()
+                outcome.append("job refused")
+            return super().delete_prefix(prefix)
+
+    erasure.delete_document(db, StartsAJobDuringDelete(store.root), doc.id)
+    assert outcome == ["job refused"]
+    assert other.execute(text("select count(*) from jobs")).scalar() == 0  # no orphan job left behind

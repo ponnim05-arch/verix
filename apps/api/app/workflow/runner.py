@@ -8,9 +8,11 @@ from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.db.models import Document, Job, JobEvent
+from app.errors import NotFound
 from app.workflow.emitter import Emitter
 from app.workflow.graph import WorkflowDeps, build_graph
 
@@ -27,12 +29,16 @@ def _now() -> datetime:
 
 def create_job(session: Session, document_id: str, system: str = "C", config: dict[str, Any] | None = None) -> Job:
     if session.get(Document, document_id) is None:
-        raise KeyError(document_id)
+        raise NotFound("This document")
     if session.scalar(select(Job.id).where(Job.document_id == document_id, Job.state.in_(ACTIVE)).limit(1)):
         raise JobConflictError(document_id)
     job = Job(id="job_" + uuid.uuid4().hex[:8], document_id=document_id, state="queued", system=system, config=config or {})
     session.add(job)
-    session.commit()
+    try:
+        session.commit()
+    except IntegrityError as exc:  # the document was erased between the check above and this insert
+        session.rollback()
+        raise NotFound("This document") from exc
     return job
 
 
