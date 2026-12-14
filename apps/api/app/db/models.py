@@ -224,6 +224,16 @@ class EvalCase(Base):
     document_id: Mapped[str | None] = mapped_column(String, nullable=True)
 
 
+class DeletionTombstone(Base):
+    """What is left after a user erases a document: that it happened, never what it contained (no filename, no values)."""
+    __tablename__ = "deletion_tombstones"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    document_id: Mapped[str] = mapped_column(String, index=True)
+    deleted_at: Mapped[datetime] = mapped_column(default=utcnow)
+    fields: Mapped[int] = mapped_column(Integer, default=0)
+    candidates: Mapped[int] = mapped_column(Integer, default=0)
+
+
 # ---- append-only enforcement (invariant 3, TRD 12.3) -------------------------------------------
 class AppendOnlyViolation(Exception):
     """Raised when code tries to modify or delete evidence. Recovery inserts a new row and links supersession."""
