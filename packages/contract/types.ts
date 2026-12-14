@@ -33,7 +33,8 @@ export interface paths {
         put?: never;
         /** Upload Documents */
         post: operations["upload_documents_api_v1_documents_post"];
-        delete?: never;
+        /** Delete All Documents */
+        delete: operations["delete_all_documents_api_v1_documents_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -50,7 +51,8 @@ export interface paths {
         get: operations["get_document_api_v1_documents__document_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Delete Document */
+        delete: operations["delete_document_api_v1_documents__document_id__delete"];
         options?: never;
         head?: never;
         /** Patch Document */
@@ -69,6 +71,40 @@ export interface paths {
          * @description Server-Sent Events stream of ProcessingEvent objects (text/event-stream) for the document's latest job, with heartbeats; resumes from `Last-Event-ID`. Send `Accept: application/json` (and `?after=<seq>`) for the same events as a JSON array: the polling fallback. 204 when the document has no job.
          */
         get: operations["events_api_v1_documents__document_id__events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{document_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Original */
+        get: operations["download_original_api_v1_documents__document_id__file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{document_id}/history.json": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export History */
+        get: operations["export_history_api_v1_documents__document_id__history_json_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -305,6 +341,11 @@ export interface components {
              */
             category: "invoice" | "receipt" | "other";
         };
+        /** DeleteAllResult */
+        DeleteAllResult: {
+            /** Deleted */
+            deleted: number;
+        };
         /**
          * DemoFaultRequest
          * @description Demo only. Apply a seeded fault to an uploaded document, or to a generated sample invoice when `document_id` is absent.
@@ -473,6 +514,17 @@ export interface components {
             service: string;
             /** Status */
             status: string;
+        };
+        /**
+         * HistoryExport
+         * @description Everything VERIX holds about one document, for the user to save (file contents excluded).
+         */
+        HistoryExport: {
+            document: components["schemas"]["DocumentSummary"];
+            /** Exported At */
+            exported_at: string;
+            recovery: components["schemas"]["RecoveryHistory"];
+            result: components["schemas"]["DocumentResult"];
         };
         /**
          * InjectedFault
@@ -913,6 +965,26 @@ export interface operations {
             };
         };
     };
+    delete_all_documents_api_v1_documents_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteAllResult"];
+                };
+            };
+        };
+    };
     get_document_api_v1_documents__document_id__get: {
         parameters: {
             query?: never;
@@ -932,6 +1004,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DocumentSummary"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_document_api_v1_documents__document_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -999,6 +1100,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProcessingEvent"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_original_api_v1_documents__document_id__file_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_history_api_v1_documents__document_id__history_json_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryExport"];
                 };
             };
             /** @description Validation Error */

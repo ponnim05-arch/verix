@@ -131,6 +131,10 @@ class DocumentResult(Model):
     line_items: list[LineItem] = []
 
 
+class DeleteAllResult(Model):
+    deleted: int
+
+
 # ---- 5.3 Recovery history ----------------------------------------------------
 class Failure(Model):
     category: FailureCategory
@@ -170,6 +174,14 @@ class RecoveryHistory(Model):
     attempts: list[RecoveryAttempt]
     unresolved: list[UnresolvedEntry] = []
     errors_detected: int = 0
+
+
+class HistoryExport(Model):
+    """Everything VERIX holds about one document, for the user to save (file contents excluded)."""
+    exported_at: str
+    document: DocumentSummary
+    result: DocumentResult
+    recovery: RecoveryHistory
 
 
 # ---- 5.4 Processing events (SSE) ---------------------------------------------

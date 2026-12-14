@@ -1,7 +1,9 @@
 """Document routes (TRD Section 7)."""
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Annotated
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile
 from sqlalchemy import select
@@ -13,7 +15,7 @@ from app.deps import get_db, get_runner, get_store
 from app.errors import ApiError, NotFound
 from app.processing.ingest import inspect_upload
 from app.schemas import contract as C
-from app.services import results
+from app.services import erasure, results
 from app.services.pipeline import get_limits, ingest_document
 from app.storage import FileStore
 from app.workflow.runner import JobConflictError, JobRunner, create_job
@@ -114,3 +116,40 @@ def get_result(document_id: str, db: Db) -> C.DocumentResult:
 @router.get("/{document_id}/recovery", response_model=C.RecoveryHistory)
 def get_recovery(document_id: str, db: Db) -> C.RecoveryHistory:
     return results.build_recovery(db, _doc(db, document_id))
+
+
+def _attachment(filename: str) -> str:
+    """Content-Disposition value: an ASCII fallback plus the exact UTF-8 name, with quotes and control characters removed."""
+    clean = "".join(ch for ch in filename if ch.isprintable() and ch not in '"\\/')
+    ascii_name = clean.encode("ascii", "replace").decode().replace("?", "_") or "document"
+    return f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(clean or 'document')}"
+
+
+@router.get("/{document_id}/file", response_class=Response)
+def download_original(document_id: str, db: Db, store: Annotated[FileStore, Depends(get_store)]) -> Response:
+    doc = _doc(db, document_id)
+    try:
+        data = store.get(doc.storage_path)
+    except FileNotFoundError as exc:
+        raise NotFound("The original file") from exc
+    return Response(data, media_type=doc.mime, headers={"Content-Disposition": _attachment(doc.filename), "Cache-Control": "private, no-store"})
+
+
+@router.get("/{document_id}/history.json", response_model=C.HistoryExport)
+def export_history(document_id: str, db: Db) -> Response:
+    doc = _doc(db, document_id)
+    body = C.HistoryExport(exported_at=datetime.now(UTC).isoformat(), document=results.summarize(db, doc),
+                           result=results.build_result(db, doc), recovery=results.build_recovery(db, doc))
+    return Response(body.model_dump_json(), media_type="application/json",
+                    headers={"Content-Disposition": f'attachment; filename="{doc.id}-history.json"', "Cache-Control": "private, no-store"})
+
+
+@router.delete("/{document_id}", status_code=204)
+def delete_document(document_id: str, db: Db, store: Annotated[FileStore, Depends(get_store)]) -> Response:
+    erasure.delete_document(db, store, document_id)
+    return Response(status_code=204)
+
+
+@router.delete("", response_model=C.DeleteAllResult)
+def delete_all_documents(db: Db, store: Annotated[FileStore, Depends(get_store)]) -> C.DeleteAllResult:
+    return C.DeleteAllResult(deleted=erasure.delete_all(db, store))

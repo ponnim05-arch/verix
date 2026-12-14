@@ -118,6 +118,20 @@
         "title": "CategoryPatch",
         "type": "object"
       },
+      "DeleteAllResult": {
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "title": "Deleted",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "title": "DeleteAllResult",
+        "type": "object"
+      },
       "DemoFaultRequest": {
         "additionalProperties": false,
         "description": "Demo only. Apply a seeded fault to an uploaded document, or to a generated sample invoice when `document_id` is absent.",
@@ -561,6 +575,33 @@
           "dependencies"
         ],
         "title": "Health",
+        "type": "object"
+      },
+      "HistoryExport": {
+        "additionalProperties": false,
+        "description": "Everything VERIX holds about one document, for the user to save (file contents excluded).",
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/DocumentSummary"
+          },
+          "exported_at": {
+            "title": "Exported At",
+            "type": "string"
+          },
+          "recovery": {
+            "$ref": "#/components/schemas/RecoveryHistory"
+          },
+          "result": {
+            "$ref": "#/components/schemas/DocumentResult"
+          }
+        },
+        "required": [
+          "exported_at",
+          "document",
+          "result",
+          "recovery"
+        ],
+        "title": "HistoryExport",
         "type": "object"
       },
       "InjectedFault": {
@@ -1585,6 +1626,25 @@
       }
     },
     "/api/v1/documents": {
+      "delete": {
+        "operationId": "delete_all_documents_api_v1_documents_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteAllResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Delete All Documents",
+        "tags": [
+          "documents"
+        ]
+      },
       "get": {
         "operationId": "list_documents_api_v1_documents_get",
         "parameters": [
@@ -1747,6 +1807,39 @@
       }
     },
     "/api/v1/documents/{document_id}": {
+      "delete": {
+        "operationId": "delete_document_api_v1_documents__document_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Document",
+        "tags": [
+          "documents"
+        ]
+      },
       "get": {
         "operationId": "get_document_api_v1_documents__document_id__get",
         "parameters": [
@@ -1892,6 +1985,83 @@
         "summary": "Events",
         "tags": [
           "events"
+        ]
+      }
+    },
+    "/api/v1/documents/{document_id}/file": {
+      "get": {
+        "operationId": "download_original_api_v1_documents__document_id__file_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Original",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/api/v1/documents/{document_id}/history.json": {
+      "get": {
+        "operationId": "export_history_api_v1_documents__document_id__history_json_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryExport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export History",
+        "tags": [
+          "documents"
         ]
       }
     },
