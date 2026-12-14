@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     hosted_api_key: str = ""
     hosted_model: str = ""
     cors_origins: str = "http://localhost:5173"
+    storage_backend: str = "local"  # "local" (disk) or "supabase" (Supabase Storage)
+    supabase_url: str = ""
+    supabase_service_key: str = ""  # server-side secret; set only through the host's environment
+    supabase_bucket: str = "verix-documents"
 
 
 @lru_cache

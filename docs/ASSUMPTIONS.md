@@ -114,3 +114,11 @@ Everything below was fixed before any test-split document was processed. RESULTS
 - **Run 1 manifest says `dirty: true`.** Documentation, `figures.py` and the new report script were edited while it ran; none is imported by the harness. They were committed before the rerun.
 - The release-candidate tag `rc1` exists locally; pushing a tag was refused by the environment, so the commit hash identifies the code.
 - Open questions that need the user: whether to add F2 to F4 faults and tune the thresholds on dev for a second experimental round; whether a language-model provider should be wired for H3.
+
+## A16: Erasure, storage and the append-only rule (persistence and delete work)
+- **Erasing a whole document is the one sanctioned exception to "evidence is append-only".** Rule 2 protects evidence from being edited or removed *while the document exists*, so a result can always be traced. A user asking to delete a document is a different act: it removes the document, its files and all its rows together, in one place (`app/services/erasure.py`), using bulk statements that the per-row ORM guard does not intercept. The guard stays in force for every other code path (tested).
+- **A content-free tombstone remains**: document id, time and counts of fields and candidates. No filename, no values.
+- **Order of operations**: files first, then rows. If the file store fails, no row is touched and the API answers 502 so the user can retry. A document with a queued or running job cannot be deleted (409).
+- **Hosted storage** is Supabase Storage through the `FileStore` interface (NFR-11), chosen by `VERIX_STORAGE_BACKEND=supabase`. The service key is a server-side secret in the host's environment, never in the repository or the browser.
+- **Assumption to confirm against the real service** (Task 6): a `HEAD` on a missing object answers 400 or 404; both are read as "does not exist".
+- **Still no accounts.** Anyone who can reach the hosted app can delete any document. This is a known risk of the public demo, not a feature.

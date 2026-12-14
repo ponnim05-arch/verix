@@ -8,7 +8,7 @@ from typing import Annotated
 from fastapi import Depends
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.config import get_settings, load_yaml_config
+from app.config import Settings, get_settings, load_yaml_config
 from app.db.session import session_factory
 from app.processing.extract import Extractor, LLMExtractor, RuleExtractor
 from app.processing.ocr_base import OCREngine
@@ -16,6 +16,7 @@ from app.processing.ocr_tesseract import TesseractEngine
 from app.providers import build_provider
 from app.providers.llm_base import LLMProvider
 from app.storage import FileStore, LocalFileStore
+from app.storage_supabase import SupabaseFileStore
 from app.validators.base import ValidatorConfig
 from app.workflow.graph import WorkflowDeps
 from app.workflow.runner import JobRunner
@@ -31,9 +32,18 @@ def get_db(factory: Annotated[sessionmaker[Session], Depends(get_factory)]) -> I
         yield s
 
 
+def build_store(settings: Settings) -> FileStore:
+    if settings.storage_backend == "supabase":
+        missing = [f"VERIX_{n.upper()}" for n in ("supabase_url", "supabase_service_key") if not getattr(settings, n)]
+        if missing:
+            raise RuntimeError(f"VERIX_STORAGE_BACKEND=supabase needs {', '.join(missing)}")
+        return SupabaseFileStore(settings.supabase_url, settings.supabase_service_key, settings.supabase_bucket)
+    return LocalFileStore(settings.storage_dir)
+
+
 @lru_cache
 def get_store() -> FileStore:
-    return LocalFileStore(get_settings().storage_dir)
+    return build_store(get_settings())
 
 
 @lru_cache
