@@ -3,6 +3,7 @@ import clsx from "clsx";
 import { Download } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { ConfirmDelete } from "@/components/domain/ConfirmDelete";
 import { EvidenceFrame, type Region } from "@/components/domain/EvidenceFrame";
 import { EvidenceLink } from "@/components/domain/EvidenceLink";
 import { FieldRow } from "@/components/domain/FieldRow";
@@ -16,7 +17,7 @@ import { reportName, resultToCsv, saveBlob } from "@/lib/download";
 import { resultToPdf } from "@/lib/pdf";
 import { displayValue, formatMoney, safeFilename } from "@/lib/format";
 import { useEvidenceSelection } from "@/lib/evidence";
-import { useResult, useReview } from "@/lib/hooks";
+import { useDeleteDocument, useResult, useReview } from "@/lib/hooks";
 import { IS_MOCK } from "@/lib/mode";
 import type { ExtractedField, ReviewDecision } from "@/lib/types";
 
@@ -33,6 +34,8 @@ export function Results() {
   const push = useToasts((s) => s.push);
   const { data: res, isLoading, isError } = useResult(id);
   const review = useReview();
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const del = useDeleteDocument();
   const { selected, hovered, select, setHovered } = useEvidenceSelection();
   const [filter, setFilter] = useState<Filter>("all");
   const [q, setQ] = useState("");
@@ -109,6 +112,15 @@ export function Results() {
     return <InlineReview candidates={f.candidates} onDecide={(d, v) => decide.mutate({ itemId: item.id, d, v })} />;
   };
 
+  async function saveFile(kind: "original" | "history") {
+    if (!res) return;
+    try {
+      if (kind === "original") saveBlob(await api.originalBlob(id), res.document.filename);
+      else saveBlob(await api.historyBlob(id), reportName(res.document.filename, "history.json"));
+      push(kind === "original" ? "Original downloaded" : "History exported");
+    } catch (e) { push(e instanceof Error && e.message ? e.message : "The file could not be saved. Try again."); }
+  }
+
   async function download(kind: "json" | "pdf" | "csv") {
     if (!res) return;
     try {
@@ -142,7 +154,10 @@ export function Results() {
           <Button onClick={() => nav(`/documents/${id}/recovery`)}>Recovery history</Button>
           <Popover trigger={<Button><Download size={16} strokeWidth={1.5} />Download</Button>}>
             {(["json", "pdf", "csv"] as const).map((k) => <PopoverClose key={k} asChild><button type="button" className="block w-full rounded-sm px-3 py-2 text-left hover:bg-sunk" onClick={() => void download(k)}>{k.toUpperCase()}</button></PopoverClose>)}
+            <PopoverClose asChild><button type="button" className="block w-full rounded-sm px-3 py-2 text-left hover:bg-sunk" onClick={() => void saveFile("history")}>History (JSON)</button></PopoverClose>
+            <PopoverClose asChild><button type="button" disabled={IS_MOCK} title={IS_MOCK ? "Sample documents have no original file" : undefined} className="block w-full rounded-sm px-3 py-2 text-left hover:bg-sunk disabled:cursor-not-allowed disabled:opacity-50" onClick={() => void saveFile("original")}>Original file</button></PopoverClose>
           </Popover>
+          <Button variant="destructive" disabled={res.document.processing} title={res.document.processing ? "Wait for processing to finish" : undefined} onClick={() => setDeleteOpen(true)}>Delete document</Button>
         </>}
       />
       {hardToRead && <div role="status" className="mb-4 flex items-center justify-between rounded-sm bg-amber-50 px-4 py-3 text-amber-700">This document is hard to read. Most values need review.<Link className="font-semibold underline" to="/review">Open review queue</Link></div>}
@@ -218,6 +233,13 @@ export function Results() {
         </section>
         <EvidenceLink container={root as React.RefObject<HTMLElement>} selected={selected} />
       </div>
+      <ConfirmDelete open={deleteOpen} onOpenChange={setDeleteOpen} busy={del.isPending}
+        title="Delete this document?" confirmLabel="Delete document"
+        body={<>This permanently removes <strong>{safeFilename(res.document.filename)}</strong>, its extracted values and its history. This cannot be undone.</>}
+        onConfirm={() => del.mutate(id, {
+          onSuccess: () => { setDeleteOpen(false); push("Document deleted"); nav("/documents"); },
+          onError: (e) => { setDeleteOpen(false); push(e instanceof Error && e.message ? e.message : "The document could not be deleted. Try again."); },
+        })} />
     </div>
   );
 }

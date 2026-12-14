@@ -1,4 +1,4 @@
-import type { DemoFaultRequest, DocumentResult, DocumentSummary, Job, OverviewMetrics, RecoveryHistory, ReportRow, ReviewDecision, ReviewEvent, ReviewItem } from "./types";
+import type { DeleteAllResult, DemoFaultRequest, DocumentResult, DocumentSummary, Job, OverviewMetrics, RecoveryHistory, ReportRow, ReviewDecision, ReviewEvent, ReviewItem } from "./types";
 
 const BASE = "/api/v1";
 
@@ -6,15 +6,22 @@ export class ApiError extends Error {
   constructor(public status: number, message: string, public code?: string) { super(message); }
 }
 
-async function req<T>(path: string, init?: RequestInit): Promise<T> {
+async function ok(path: string, init?: RequestInit): Promise<Response> {
   const r = await fetch(BASE + path, init);
   if (!r.ok) {
     let msg = `Request failed (${r.status})`, code: string | undefined;
     try { const b = await r.json(); msg = b.error?.message ?? b.detail ?? msg; code = b.error?.code; } catch { /* non-JSON error body */ }
     throw new ApiError(r.status, msg, code);
   }
-  return r.json() as Promise<T>;
+  return r;
 }
+
+async function req<T>(path: string, init?: RequestInit): Promise<T> {
+  const r = await ok(path, init);
+  return (r.status === 204 ? undefined : await r.json()) as T;
+}
+
+const blob = async (path: string): Promise<Blob> => (await ok(path)).blob();
 
 const json = (body: unknown): RequestInit => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
@@ -40,6 +47,10 @@ export const api = {
   decide: (itemId: string, decision: ReviewDecision, corrected_value?: string) => req<ReviewEvent>(`/review/${itemId}/decision`, json({ decision, corrected_value })),
   undoDecision: (itemId: string) => req<{ ok: boolean }>(`/review/${itemId}/decision`, { method: "DELETE" }),
   injectFault: (body: Partial<DemoFaultRequest> & { fault: string }) => req<DocumentSummary>("/demo/inject-fault", json(body)),
+  deleteDocument: (id: string) => req<void>(`/documents/${id}`, { method: "DELETE" }),
+  deleteAll: () => req<DeleteAllResult>("/documents", { method: "DELETE" }),
+  originalBlob: (id: string) => blob(`/documents/${id}/file`),
+  historyBlob: (id: string) => blob(`/documents/${id}/history.json`),
   reports: () => req<ReportRow[]>("/reports"),
   reportJsonUrl: (id: string) => `${BASE}/reports/${id}.json`,
   reportPdfUrl: (id: string) => `${BASE}/reports/${id}.pdf`,

@@ -71,6 +71,16 @@ The memorable thing in VERIX is that **every number is tied to its place in the 
 | Upload error (size) | This file is larger than 20 MB. Compress it or split it, then upload again. |
 | Processing failed | Processing stopped at {stage}. Your file is safe. Try again, or open the log. |
 | Network lost | Connection lost. VERIX will keep retrying. |
+| Delete dialog title | Delete this document? |
+| Delete dialog body | This permanently removes {filename}, its extracted values and its history. This cannot be undone. |
+| Delete actions | Delete document, Cancel |
+| Delete result | Document deleted |
+| Delete failed | The document could not be deleted. Try again. |
+| Clear dialog title | Clear all history? |
+| Clear dialog body | This permanently removes every document, its extracted values and its history. This cannot be undone. |
+| Clear result | History cleared: {n} documents deleted |
+| Save actions | Original file, History (JSON). Results: Original downloaded, History exported |
+| No original (sample) | Sample documents have no original file |
 
 ---
 
