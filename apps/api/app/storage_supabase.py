@@ -1,6 +1,7 @@
 """FileStore on Supabase Storage (REST). Server-side only: the service key bypasses row-level security and must never reach a browser."""
 from __future__ import annotations
 
+from typing import Any
 from urllib.parse import quote
 
 import httpx
@@ -20,9 +21,9 @@ class SupabaseFileStore:
     def _url(self, route: str, key: str = "") -> str:
         return f"{self._base}/{route}/{self._bucket}" + (f"/{quote(key, safe='/')}" if key else "")
 
-    def _send(self, method: str, url: str, **kw: object) -> httpx.Response:
+    def _send(self, method: str, url: str, *, content: bytes | None = None, json: Any = None, headers: dict[str, str] | None = None) -> httpx.Response:
         try:
-            return self._http.request(method, url, headers={**self._headers, **kw.pop("headers", {})}, **kw)  # type: ignore[arg-type]
+            return self._http.request(method, url, content=content, json=json, headers={**self._headers, **(headers or {})})
         except httpx.HTTPError as exc:
             raise StorageError(f"storage unreachable: {type(exc).__name__}") from exc
 
