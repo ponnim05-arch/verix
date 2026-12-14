@@ -37,7 +37,7 @@ export function Library() {
           {data?.map((d) => (
             <tr key={d.id} className="cursor-pointer hover:bg-sunk" onClick={() => nav(`/documents/${d.id}/results`)}>
               <DocumentRowCells d={d} />
-              <td className="px-4 text-right">
+              <td className="sticky right-0 bg-surface px-4 text-right">
                 <Button variant="ghost" compact disabled={d.processing} title={d.processing ? "Wait for processing to finish" : undefined}
                   aria-label={`Delete ${safeFilename(d.filename)}`} onClick={(e) => { e.stopPropagation(); setTarget(d); }}>Delete</Button>
               </td>

@@ -2,7 +2,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 
 export const useOverview = () => useQuery({ queryKey: ["overview"], queryFn: api.overview });
-export const useDocuments = (p: { status?: string; category?: string; q?: string } = {}) => useQuery({ queryKey: ["documents", p], queryFn: () => api.documents(p) });
+const POLL_MS = 2000;
+/** While any document is still processing the list refreshes itself, so "Processing" never goes stale. */
+export const useDocuments = (p: { status?: string; category?: string; q?: string } = {}) =>
+  useQuery({ queryKey: ["documents", p], queryFn: () => api.documents(p), refetchInterval: (q) => (q.state.data?.some((d) => d.processing) ? POLL_MS : false) });
 export const useResult = (id: string) => useQuery({ queryKey: ["result", id], queryFn: () => api.result(id) });
 export const useRecovery = (id: string) => useQuery({ queryKey: ["recovery", id], queryFn: () => api.recovery(id) });
 export const useReview = () => useQuery({ queryKey: ["review"], queryFn: api.review });
